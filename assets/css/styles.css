@@ -3,6 +3,71 @@
    Warm limestone, roasted teak, deep canopy & terracotta
    ============================================================ */
 
+/* ---------- Self-hosted type ---------- */
+@font-face {
+  font-family: "Gambetta";
+  src: url("../fonts/gambetta-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gambetta";
+  src: url("../fonts/gambetta-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Gambetta";
+  src: url("../fonts/gambetta-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../fonts/satoshi-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../fonts/satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("../fonts/satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("../fonts/plex-mono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Tokens ---------- */
 :root {
   /* Warm limestone neutral ramp */
@@ -39,8 +104,8 @@
   --danger: #b43c3c;
   --danger-bg: #f9ecec;
 
-  --serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --sans: "DM Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Gambetta", Georgia, "Times New Roman", serif;
+  --sans: "Satoshi", "Segoe UI", Helvetica, Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --radius-sm: 6px;
@@ -868,8 +933,8 @@ html.has-js .reveal.is-visible {
   font-family: var(--serif);
   font-size: clamp(2.65rem, 5.1vw, 4.45rem);
   font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.04;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
 }
 
 .hero-title em {
@@ -2410,12 +2475,15 @@ html.has-js.is-splash-done .hero-title.hero-enter {
     text-wrap: balance;
   }
 
-  .hero-lead,
   .section-lead,
   .rate-note,
   .address-card strong,
   .attraction p {
     text-wrap: pretty;
+  }
+
+  .hero-lead {
+    text-wrap: balance;
   }
 
   .hero {
@@ -2470,14 +2538,13 @@ html.has-js.is-splash-done .hero-title.hero-enter {
 
   .hero-title {
     font-size: clamp(2.15rem, 9.4vw, 2.6rem);
-    letter-spacing: -0.035em;
-    line-height: 1.03;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
   }
 
   .hero-title em {
     display: block;
     margin-top: 2px;
-    color: var(--accent-on-dark);
   }
 
   .hero-lead {
