@@ -6,6 +6,50 @@
 (function () {
   'use strict';
 
+  document.documentElement.classList.add('has-js');
+
+  /* ------------------------------------------------------------
+     Splash screen
+     ------------------------------------------------------------ */
+
+  var splash = document.getElementById('splash');
+  var splashTimer = null;
+  var splashRemoved = false;
+
+  function dismissSplash() {
+    if (splashRemoved) return;
+    splashRemoved = true;
+    if (splashTimer) clearTimeout(splashTimer);
+    document.documentElement.classList.add('is-splash-done');
+    if (splash) {
+      splash.classList.add('is-leaving');
+      setTimeout(function () {
+        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 580);
+    }
+  }
+
+  if (splash) {
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      dismissSplash();
+    } else {
+      splashTimer = setTimeout(dismissSplash, 1250);
+      splash.addEventListener('click', dismissSplash);
+      document.addEventListener(
+        'keydown',
+        function onSplashKey(event) {
+          if (event.key === 'Escape' && !splashRemoved) {
+            dismissSplash();
+            document.removeEventListener('keydown', onSplashKey);
+          }
+        }
+      );
+    }
+  } else {
+    document.documentElement.classList.add('is-splash-done');
+  }
+
   var WHATSAPP_NUMBER = '919847012345';
   var BASE_RATE = 12000;
   var BASE_GUESTS = 8;
@@ -57,14 +101,57 @@
   }
 
   /* ------------------------------------------------------------
-     Header
+     Header, Hero state & Floating WhatsApp
      ------------------------------------------------------------ */
 
   var header = document.getElementById('site-header');
+  var hero = document.getElementById('hero');
+  var footer = document.querySelector('.site-footer');
+  var bookingSection = document.getElementById('booking');
+  var whatsappFloat = document.getElementById('whatsapp-float');
   var menuToggle = document.getElementById('menu-toggle');
   var mobileMenu = document.getElementById('mobile-menu');
   var menuIcon = menuToggle ? menuToggle.querySelector('use') : null;
   var menuOpen = false;
+  var footerInView = false;
+  var bookingInView = false;
+
+  function updateHeaderState() {
+    var heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+    var pastHero = heroBottom <= 96;
+    if (header) {
+      header.classList.toggle('is-over-hero', !pastHero && !menuOpen);
+    }
+    if (whatsappFloat) {
+      var showFloat = hero ? heroBottom < window.innerHeight * 0.45 : window.scrollY > 360;
+      whatsappFloat.classList.toggle(
+        'is-visible',
+        showFloat && !menuOpen && !footerInView && !bookingInView
+      );
+    }
+  }
+
+  if ('IntersectionObserver' in window) {
+    if (footer) {
+      new IntersectionObserver(
+        function (entries) {
+          footerInView = entries[0].isIntersecting;
+          updateHeaderState();
+        },
+        { rootMargin: '0px 0px -16px 0px' }
+      ).observe(footer);
+    }
+
+    if (bookingSection) {
+      new IntersectionObserver(
+        function (entries) {
+          bookingInView = entries[0].isIntersecting;
+          updateHeaderState();
+        },
+        { rootMargin: '0px 0px -80px 0px', threshold: 0.02 }
+      ).observe(bookingSection);
+    }
+  }
 
   function setMenu(open) {
     if (!menuToggle || !mobileMenu) return;
@@ -74,6 +161,7 @@
     menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (menuIcon) menuIcon.setAttribute('href', open ? '#i-x' : '#i-menu');
     document.body.style.overflow = open ? 'hidden' : '';
+    updateHeaderState();
   }
 
   if (menuToggle) {
@@ -91,30 +179,81 @@
   }
 
   window.addEventListener('resize', function () {
-    if (window.innerWidth > 900 && menuOpen) setMenu(false);
+    if (window.innerWidth > 960 && menuOpen) setMenu(false);
+    updateHeaderState();
   });
 
-  function onScroll() {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
-  }
-
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('scroll', updateHeaderState, { passive: true });
+  updateHeaderState();
 
   /* ------------------------------------------------------------
-     Spaces
+     Hero Video Viewport Playback
+     ------------------------------------------------------------ */
+
+  var heroVideo = document.getElementById('hero-video');
+  if (heroVideo) {
+    heroVideo.muted = true;
+    var playPromise = heroVideo.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(function () { /* Autoplay fallback handled by poster */ });
+    }
+
+    if ('IntersectionObserver' in window && hero) {
+      var videoObserver = new IntersectionObserver(
+        function (entries) {
+          if (entries[0].isIntersecting) {
+            var p = heroVideo.play();
+            if (p && typeof p.catch === 'function') p.catch(function () {});
+          } else {
+            heroVideo.pause();
+          }
+        },
+        { threshold: 0.05 }
+      );
+      videoObserver.observe(hero);
+    }
+  }
+
+  /* ------------------------------------------------------------
+     Scroll Reveal Choreography
+     ------------------------------------------------------------ */
+
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window && revealEls.length) {
+    var revealObserver = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -12px 0px' }
+    );
+    revealEls.forEach(function (el) {
+      revealObserver.observe(el);
+    });
+  } else {
+    revealEls.forEach(function (el) {
+      el.classList.add('is-visible');
+    });
+  }
+
+  /* ------------------------------------------------------------
+     Spaces Switcher (with preload & smooth crossfade)
      ------------------------------------------------------------ */
 
   var SPACES = {
     hall: {
+      index: '01',
       name: 'Family living hall',
       category: 'Interior · Dining',
-      image:
-        'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=80',
+      image: 'assets/img/space-living.jpg',
+      gradeClass: '',
       alt: 'The open family living hall at Grace Wood',
-      tagline: 'An open room for long conversations and slow breakfasts.',
+      tagline: 'An open room for long conversations and slow breakfasts',
       description:
-        'The heart of the house: a generous living and dining hall with large windows on both sides. Cross ventilation keeps it cool through the day, and the sofa, dining table and smart TV make it easy to settle in.',
+        'The heart of the house: a generous living and dining hall with large windows on both sides. Cross ventilation keeps it cool through the day, and the teakwood sofa, dining table and smart TV make it easy to settle in.',
       specs: ['650 sq ft', 'Sofa seating', 'Smart TV', '6-seater dining'],
       highlights: [
         'High-speed Wi-Fi throughout the villa',
@@ -123,88 +262,95 @@
       ],
     },
     master: {
+      index: '02',
       name: 'Master bedroom',
-      category: 'Bedroom',
-      image:
-        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=80',
-      alt: 'Master bedroom with a king bed',
-      tagline: 'A king bed, a private bath, and green plantation mornings.',
+      category: 'Bedroom · Attached bath',
+      image: 'assets/img/space-master.jpg',
+      gradeClass: '',
+      alt: 'Master bedroom with a king bed and shuttered window overlooking greenery',
+      tagline: 'A king bed, a private bath, and quiet Wayanad mornings',
       description:
-        'The main bedroom opens to the garden and catches the first light over the coffee bushes. Teakwood furniture, a firm mattress and an attached bathroom with hot water make it an easy place to wake up.',
+        'The main bedroom opens onto the quiet garden side of the house. Teakwood furniture, crisp cotton linen and an attached bathroom with hot water make it an easy place to rest.',
       specs: ['King bed', 'Attached bath', 'Hot water', 'Garden view'],
       highlights: [
         'Fresh linen, blankets and towels provided',
-        'Private balcony seating',
+        'Shuttered wooden windows with natural airflow',
         'Quiet corner away from the living hall',
       ],
     },
     guest: {
-      name: 'Guest bedrooms',
-      category: 'Bedroom',
-      image:
-        'https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1600&q=80',
-      alt: 'A calm guest bedroom with a king bed',
-      tagline: 'Two calm rooms for children, grandparents or friends.',
+      index: '03',
+      name: 'Garden & veranda',
+      category: 'Outdoor · 2 guest rooms',
+      image: 'assets/img/villa-exterior.jpg',
+      gradeClass: '',
+      alt: 'Shaded wooden veranda, guest bedroom wing and green lawn at Grace Wood Service Villa',
+      tagline: 'Two calm guest bedrooms off the veranda and a private green lawn',
       description:
-        'The second and third bedrooms sit off the main hall, each with a king bed and garden-facing windows. They share the common bathroom and are just as peaceful as the master.',
-      specs: ['2 king beds', 'Common bath', 'Hot water', 'Garden view'],
+        'The second and third bedrooms sit along the shaded veranda, each with a king bed and garden-facing windows sharing the common bath. Outside, the tiled veranda and open lawn give children and groups plenty of room.',
+      specs: ['2 king beds', 'Common bath', 'Shaded veranda', 'Private lawn'],
       highlights: [
-        'Extra mattresses for larger groups',
-        'Mosquito-mesh windows',
-        'Away from the campfire, so light sleepers rest easy',
+        'Extra mattresses available for groups up to 15 guests',
+        'Mosquito-mesh windows and cross ventilation',
+        'Open lawn for morning coffee and outdoor games',
       ],
     },
     kitchen: {
-      name: 'Full kitchen',
-      category: 'Kitchen · Dining',
-      image:
-        'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=1600&q=80',
-      alt: 'The full kitchen at Grace Wood',
-      tagline: 'Cook for yourself, or ask the resident cook to take over.',
+      index: '04',
+      name: 'Kitchen & Kerala dining',
+      category: 'Self-catering · Cook',
+      image: 'assets/img/kerala-dining.jpg',
+      gradeClass: '',
+      alt: 'Fresh appam, vegetable stew and black coffee served on a teak table',
+      tagline: 'Cook for yourself, or ask the local cook to prepare Kerala meals',
       description:
-        'A complete working kitchen with a gas stove, refrigerator, pressure cooker and all the basics. Brew your own Wayanad coffee in the morning, or arrange authentic Kerala breakfast and dinner with the caretaker.',
-      specs: ['Gas stove', 'Refrigerator', 'Cookware', 'Water filter'],
+        'A full working kitchen with a gas stove, refrigerator, cookware and filtered drinking water sits beside the dining hall. Brew morning coffee at your own pace, or request fresh appam, stew and home-cooked dinners.',
+      specs: ['Gas stove', 'Refrigerator', 'Cookware', 'Cook on request'],
       highlights: [
-        'Everything needed for self-cooking',
-        'Kerala meals on request',
-        'Filtered drinking water',
+        'Everything needed for self-cooking anytime',
+        'Traditional Kerala breakfast, lunch and dinner on request',
+        'Filtered drinking water supplied throughout your stay',
       ],
     },
     campfire: {
+      index: '05',
       name: 'Campfire & barbecue',
-      category: 'Outdoor',
-      image:
-        'https://images.unsplash.com/photo-1475483768296-6163e08872a1?auto=format&fit=crop&w=1600&q=80',
-      alt: 'The campfire hearth in the garden',
-      tagline: 'A stone hearth, clear skies, and nowhere else to be.',
+      category: 'Outdoor hearth',
+      image: 'assets/img/space-campfire.jpg',
+      gradeClass: 'grade-campfire',
+      alt: 'Stone campfire hearth burning warmly on the lawn at twilight',
+      tagline: 'A stone hearth, clear skies, and nowhere else to be',
       description:
-        'Every evening ends around the fire. The caretaker lays out firewood and lights the stone hearth; there is a barbecue grill for the group, outdoor seating, and a sky with no city glow.',
+        'Evenings wind down around the fire. The caretaker lays out firewood and lights the stone hearth; there is a barbecue grill for your group, outdoor seating, and quiet night air.',
       specs: ['Stone hearth', 'BBQ grill', 'Firewood', 'Outdoor seating'],
       highlights: [
         'Campfire firewood included with your stay',
         'Barbecue grill and skewers available',
-        'Warm outdoor lighting for late evenings',
+        'Warm outdoor lighting for relaxed evenings',
       ],
     },
-    estate: {
-      name: 'Coffee & spice trails',
-      category: 'The estate',
-      image:
-        'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1600&q=80',
-      alt: 'A walking trail through the coffee estate',
-      tagline: 'Step out of the door and into four acres of working plantation.',
+    surroundings: {
+      index: '06',
+      name: 'Kabini & nearby Wayanad',
+      category: '10 min away',
+      image: 'assets/img/kabini-river.jpg',
+      gradeClass: '',
+      alt: 'Calm morning view of the bamboo-lined Kabini river near Pulpally, Wayanad',
+      tagline: 'Riverbanks, bamboo islands and forest trails a short drive away',
       description:
-        'Robusta coffee, black pepper vines, cardamom and fruit trees carry on right outside the villa. Walk the trails in the morning, spot Malabar birds, or let the children run on the open lawn.',
-      specs: ['4 private acres', 'Coffee & pepper', 'Bird watching', 'Open lawn'],
+        'Pulpally puts you close to the quieter eastern highlights of Wayanad: the Kabini riverbank is ten minutes away, Kuruva Island fifteen minutes, and Muthanga Wildlife Sanctuary twenty-five minutes.',
+      specs: ['Kabini 10 min', 'Kuruva 15 min', 'Muthanga 25 min', 'Pulpally 5 min'],
       highlights: [
-        'Grounds exclusively yours for the stay',
-        'Lawn for badminton and children',
-        'Fresh, unpolluted Western Ghats air',
+        'Easy morning drives to Kuruva Island and Kabini',
+        'Close to Pulpally town for shops and supplies',
+        'Return each evening to a completely private villa',
       ],
     },
   };
 
   var spaceImage = document.getElementById('space-image');
+  var spaceDetail = document.getElementById('space-detail');
+  var spaceIdx = document.getElementById('space-idx');
   var spaceTagline = document.getElementById('space-tagline');
   var spaceCategory = document.getElementById('space-category');
   var spaceName = document.getElementById('space-name');
@@ -212,6 +358,14 @@
   var spaceSpecs = document.getElementById('space-specs');
   var spaceHighlights = document.getElementById('space-highlights');
   var spaceTabs = Array.prototype.slice.call(document.querySelectorAll('.space-tab'));
+  var currentSpaceId = 'hall';
+  var spaceTimer = null;
+
+  // Preload space photos so switching is crisp
+  Object.keys(SPACES).forEach(function (key) {
+    var preload = new Image();
+    preload.src = SPACES[key].image;
+  });
 
   function checkIcon() {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -222,38 +376,18 @@
     return svg;
   }
 
-  function setSpace(id) {
-    var space = SPACES[id];
-    if (!space) return;
-
-    spaceTabs.forEach(function (tab) {
-      var isActive = tab.getAttribute('data-space') === id;
-      tab.classList.toggle('is-active', isActive);
-      tab.setAttribute('aria-selected', String(isActive));
-      tab.setAttribute('tabindex', isActive ? '0' : '-1');
-    });
-
-    if (!spaceImage) return;
-
-    spaceImage.src = space.image;
-    spaceImage.alt = space.alt;
-    spaceImage.style.animation = 'none';
-    void spaceImage.offsetWidth;
-    spaceImage.style.animation = '';
-
+  function renderSpaceContent(space) {
+    if (spaceImage) {
+      spaceImage.className = space.gradeClass || '';
+      spaceImage.src = space.image;
+      spaceImage.alt = space.alt;
+    }
+    if (spaceIdx) spaceIdx.textContent = space.index;
     if (spaceTagline) spaceTagline.textContent = space.tagline;
     if (spaceCategory) spaceCategory.textContent = space.category;
     if (spaceName) spaceName.textContent = space.name;
     if (spaceDescription) spaceDescription.textContent = space.description;
-
-    if (spaceSpecs) {
-      spaceSpecs.innerHTML = '';
-      space.specs.forEach(function (spec) {
-        var item = document.createElement('li');
-        item.textContent = spec;
-        spaceSpecs.appendChild(item);
-      });
-    }
+    if (spaceSpecs) spaceSpecs.textContent = space.specs.join(' · ');
 
     if (spaceHighlights) {
       spaceHighlights.innerHTML = '';
@@ -266,6 +400,35 @@
         spaceHighlights.appendChild(item);
       });
     }
+  }
+
+  function setSpace(id) {
+    var space = SPACES[id];
+    if (!space || id === currentSpaceId) return;
+    currentSpaceId = id;
+
+    spaceTabs.forEach(function (tab) {
+      var isActive = tab.getAttribute('data-space') === id;
+      tab.classList.toggle('is-active', isActive);
+      tab.setAttribute('aria-selected', String(isActive));
+      tab.setAttribute('tabindex', isActive ? '0' : '-1');
+      if (isActive && window.innerWidth <= 680) {
+        tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    });
+
+    if (spaceTimer) clearTimeout(spaceTimer);
+
+    if (spaceImage) spaceImage.classList.add('is-switching');
+    if (spaceDetail) spaceDetail.classList.add('is-switching');
+
+    spaceTimer = setTimeout(function () {
+      renderSpaceContent(space);
+      requestAnimationFrame(function () {
+        if (spaceImage) spaceImage.classList.remove('is-switching');
+        if (spaceDetail) spaceDetail.classList.remove('is-switching');
+      });
+    }, 150);
   }
 
   spaceTabs.forEach(function (tab, index) {
@@ -284,7 +447,7 @@
   });
 
   /* ------------------------------------------------------------
-     Gallery lightbox
+     Gallery Lightbox (with crossfade & swipe)
      ------------------------------------------------------------ */
 
   var galleryButtons = Array.prototype.slice.call(document.querySelectorAll('.gallery-item'));
@@ -298,6 +461,8 @@
   var lightboxNext = document.getElementById('lightbox-next');
   var galleryIndex = 0;
   var lastFocused = null;
+  var lightboxTimer = null;
+  var touchStartX = 0;
 
   var photos = galleryButtons.map(function (button) {
     return {
@@ -324,25 +489,42 @@
 
   function openLightbox(index) {
     if (!lightbox || !photos.length) return;
+    if (lightboxTimer) clearTimeout(lightboxTimer);
     lastFocused = document.activeElement;
     galleryIndex = (index + photos.length) % photos.length;
     renderPhoto();
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+    requestAnimationFrame(function () {
+      lightbox.classList.add('is-open');
+    });
     if (lightboxClose) lightboxClose.focus();
   }
 
   function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.hidden = true;
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.classList.remove('is-open');
     document.body.style.overflow = '';
-    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    lightboxTimer = setTimeout(function () {
+      lightbox.hidden = true;
+      if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+    }, 260);
   }
 
   function stepLightbox(direction) {
     if (!lightbox || lightbox.hidden) return;
     galleryIndex = (galleryIndex + direction + photos.length) % photos.length;
-    renderPhoto();
+    if (!lightboxImage) {
+      renderPhoto();
+      return;
+    }
+    lightboxImage.classList.add('is-stepping');
+    setTimeout(function () {
+      renderPhoto();
+      requestAnimationFrame(function () {
+        lightboxImage.classList.remove('is-stepping');
+      });
+    }, 120);
   }
 
   galleryButtons.forEach(function (button, index) {
@@ -359,6 +541,13 @@
     lightbox.addEventListener('click', function (event) {
       if (event.target === lightbox) closeLightbox();
     });
+    lightbox.addEventListener('touchstart', function (event) {
+      touchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', function (event) {
+      var dx = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 48) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
   }
 
   document.addEventListener('keydown', function (event) {
@@ -505,7 +694,7 @@
 
   function buildMessage(enquiry) {
     var lines = [
-      'Hello Grace Wood Service Villa! I would like to request a stay.',
+      'Hello Grace Wood Service Villa, I would like to request a stay.',
       '',
       'Name: ' + enquiry.name,
       'Phone: ' + enquiry.phone,
