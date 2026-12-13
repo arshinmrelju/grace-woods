@@ -108,6 +108,7 @@
   var hero = document.getElementById('hero');
   var footer = document.querySelector('.site-footer');
   var bookingSection = document.getElementById('booking');
+  var progressBar = document.getElementById('scroll-progress');
   var whatsappFloat = document.getElementById('whatsapp-float');
   var menuToggle = document.getElementById('menu-toggle');
   var mobileMenu = document.getElementById('mobile-menu');
@@ -115,6 +116,9 @@
   var menuOpen = false;
   var footerInView = false;
   var bookingInView = false;
+  var scrollTicking = false;
+  var prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function updateHeaderState() {
     var heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
@@ -129,6 +133,35 @@
         showFloat && !menuOpen && !footerInView && !bookingInView
       );
     }
+  }
+
+  function updateScrollMotion() {
+    if (hero) {
+      var rect = hero.getBoundingClientRect();
+      var heroProgress = Math.min(1, Math.max(0, -rect.top / (rect.height || 1)));
+      var shift = prefersReducedMotion ? 0 : heroProgress * 56;
+      var fade = prefersReducedMotion ? 1 : Math.max(0, 1 - heroProgress * 1.3);
+      hero.style.setProperty('--hero-shift', shift.toFixed(1) + 'px');
+      hero.style.setProperty('--hero-facts', (shift * 0.42).toFixed(1) + 'px');
+      hero.style.setProperty('--hero-fade', fade.toFixed(3));
+    }
+
+    if (progressBar) {
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      var pageProgress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressBar.style.transform = 'scaleX(' + pageProgress.toFixed(4) + ')';
+    }
+  }
+
+  function onScroll() {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(function () {
+      scrollTicking = false;
+      updateHeaderState();
+      updateScrollMotion();
+    });
   }
 
   if ('IntersectionObserver' in window) {
@@ -181,10 +214,12 @@
   window.addEventListener('resize', function () {
     if (window.innerWidth > 960 && menuOpen) setMenu(false);
     updateHeaderState();
+    updateScrollMotion();
   });
 
-  window.addEventListener('scroll', updateHeaderState, { passive: true });
+  window.addEventListener('scroll', onScroll, { passive: true });
   updateHeaderState();
+  updateScrollMotion();
 
   /* ------------------------------------------------------------
      Hero Video Viewport Playback

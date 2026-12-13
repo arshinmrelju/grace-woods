@@ -147,6 +147,22 @@ ol {
   outline-offset: 2px;
 }
 
+/* ---------- Scroll progress ---------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 950;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-on-dark), var(--accent));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: transform;
+}
+
 /* ---------- Splash screen ---------- */
 .splash {
   display: none;
@@ -817,11 +833,34 @@ html.has-js .reveal.is-visible {
 }
 
 .status-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--accent-on-dark);
   flex: none;
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--accent-on-dark);
+  border-radius: 50%;
+  opacity: 0;
+  animation: statusPulse 3s ease-out 1.4s infinite;
+}
+
+@keyframes statusPulse {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.55);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
 }
 
 .hero-title {
@@ -831,6 +870,11 @@ html.has-js .reveal.is-visible {
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.04;
+}
+
+.hero-title em {
+  font-style: italic;
+  font-weight: 400;
 }
 
 .hero-lead {
@@ -847,6 +891,10 @@ html.has-js .reveal.is-visible {
   align-items: center;
   gap: 12px;
   margin-top: 32px;
+}
+
+.hero-scroll-cue {
+  display: none;
 }
 
 .hero-enter {
@@ -870,6 +918,49 @@ html.has-js.is-splash-done .hero-enter {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+html.has-js.is-splash-done .hero-title.hero-enter {
+  animation: heroTitleReveal 1s var(--ease) calc(var(--d, 0) * 75ms + 100ms) both;
+}
+
+@keyframes heroTitleReveal {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes heroScrollLine {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  22% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(42px);
+  }
+}
+
+@keyframes heroDrift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.055;
   }
 }
 
@@ -2352,9 +2443,25 @@ html.has-js.is-splash-done .hero-enter {
   }
 
   .hero-eyebrow {
-    margin-bottom: 14px;
-    font-size: 11.5px;
-    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 18px;
+    padding: 8px 12px 8px 11px;
+    border: 1px solid rgba(243, 239, 230, 0.2);
+    border-radius: 999px;
+    background: rgba(15, 19, 15, 0.34);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: rgba(243, 239, 230, 0.86);
+    font-size: 10.5px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+
+  .hero-eyebrow .status-dot {
+    width: 6px;
+    height: 6px;
   }
 
   .hero-coords {
@@ -2363,7 +2470,14 @@ html.has-js.is-splash-done .hero-enter {
 
   .hero-title {
     font-size: clamp(2.15rem, 9.4vw, 2.6rem);
-    line-height: 1.05;
+    letter-spacing: -0.035em;
+    line-height: 1.03;
+  }
+
+  .hero-title em {
+    display: block;
+    margin-top: 2px;
+    color: var(--accent-on-dark);
   }
 
   .hero-lead {
@@ -2391,8 +2505,55 @@ html.has-js.is-splash-done .hero-enter {
     font-weight: 500;
   }
 
+  .hero-scroll-cue {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: max-content;
+    margin: 26px auto 0;
+    color: rgba(243, 239, 230, 0.66);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .hero-scroll-line {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 30px;
+    overflow: hidden;
+    background: rgba(243, 239, 230, 0.16);
+  }
+
+  .hero-scroll-line::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 0;
+    width: 1px;
+    height: 14px;
+    background: var(--dark-ink);
+    animation: heroScrollLine 2.6s var(--ease) 0.8s infinite;
+  }
+
+  .hero-backdrop {
+    transform: translate3d(0, calc(var(--hero-shift, 0px) * -0.28), 0) scale(1.035);
+    will-change: transform;
+  }
+
+  .hero-copy {
+    opacity: var(--hero-fade, 1);
+    transform: translate3d(0, var(--hero-shift, 0px), 0);
+    will-change: transform, opacity;
+  }
+
   .fact-strip {
     gap: 0;
+    transform: translate3d(0, var(--hero-facts, 0px), 0);
+    will-change: transform;
     padding: 6px;
     border: 1px solid rgba(243, 239, 230, 0.17);
     border-radius: 16px;
@@ -2455,6 +2616,26 @@ html.has-js.is-splash-done .hero-enter {
 
   .fact-dot {
     display: none;
+  }
+
+  html.has-js.is-splash-done .fact-item {
+    animation: heroRise 620ms var(--ease) both;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(1) {
+    animation-delay: 460ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(2) {
+    animation-delay: 530ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(3) {
+    animation-delay: 600ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(4) {
+    animation-delay: 670ms;
   }
 
   .villa-split,
@@ -2693,6 +2874,14 @@ html.has-js.is-splash-done .hero-enter {
   .lightbox-figure figcaption {
     flex-direction: column;
     gap: 4px;
+  }
+}
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .hero-bg-video {
+    animation:
+      heroSettle 1.25s var(--ease) both,
+      heroDrift 34s ease-in-out 2s infinite alternate;
   }
 }
 

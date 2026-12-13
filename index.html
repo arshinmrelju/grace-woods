@@ -19,12 +19,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
 <body>
+  <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
+
   <!-- Inline icon sprite (16/18px, stroke 1.5) -->
   <svg width="0" height="0" class="sr-sprite" aria-hidden="true" focusable="false">
     <defs>
@@ -149,7 +151,7 @@
             <span>Pulpally, Wayanad · 820 m<span class="hero-coords"> · 11°48′N 76°10′E</span></span>
           </p>
           <h1 class="hero-title hero-enter" style="--d: 1">
-            A private service villa in the hills of Wayanad
+            A private service villa <em>in the hills of Wayanad</em>
           </h1>
           <p class="hero-lead hero-enter" style="--d: 2">
             Three bedrooms, a quiet garden, and the entire house to yourselves in
@@ -163,12 +165,16 @@
               <svg aria-hidden="true"><use href="#i-arrow-down" /></svg>
             </a>
           </div>
+          <p class="hero-scroll-cue hero-enter" style="--d: 4" aria-hidden="true">
+            <span class="hero-scroll-line"></span>
+            <span>Scroll to discover</span>
+          </p>
         </div>
 
-        <dl class="fact-strip hero-enter" style="--d: 4">
+        <dl class="fact-strip hero-enter" style="--d: 5">
           <div class="fact-item">
-            <dt>Entire villa</dt>
-            <dd>₹12,000 <span class="fact-unit">/ night</span></dd>
+            <dt>The villa</dt>
+            <dd>Entire house</dd>
           </div>
           <div class="fact-item">
             <dt>The house</dt>
@@ -373,7 +379,7 @@
               </ul>
 
               <div class="space-foot">
-                <span>Entire villa · ₹12,000 / night</span>
+                <span>Entire villa · 3 bedrooms · Private stay</span>
                 <a class="link-inline" href="#booking">
                   Check dates
                   <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
@@ -671,8 +677,7 @@
           <h2 class="section-title">Your stay, your dates</h2>
           <p class="booking-intro">
             The whole villa is yours for the night. Tell us when you would like
-            to visit and we will confirm availability directly — no platform
-            fees, no advance online payment.
+            to visit and the host will confirm availability directly.
           </p>
 
           <div class="rate-block">
@@ -685,7 +690,7 @@
             <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Entire 3-bedroom villa, living hall, and kitchen</span></li>
             <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Campfire firewood and private lawn included</span></li>
             <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Kerala meals and barbecue available on request</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>No booking fees and no online payment</span></li>
+            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Confirmed directly with the host</span></li>
           </ul>
 
           <div class="booking-contact">
@@ -783,8 +788,8 @@
             </div>
 
             <p class="form-note">
-              No payment is taken online. Your dates are confirmed directly by the
-              host, and meals or extras are settled at the villa.
+              Your dates are confirmed directly by the host. Meals and extras can
+              be arranged during your stay.
             </p>
           </form>
 
