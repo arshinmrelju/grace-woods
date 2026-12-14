@@ -6,15 +6,19 @@
   <title>Grace Wood Service Villa — Private 3-Bedroom Villa in Wayanad</title>
   <meta
     name="description"
-    content="A private three-bedroom service villa in Pulpally, Wayanad. Book the entire house for quiet family stays, campfire evenings, and home-cooked Kerala meals."
+    content="A private three-bedroom service villa in Pulpally, Wayanad. Book the entire house for quiet family stays, a gated courtyard, and home-cooked Kerala meals."
   />
-  <meta name="theme-color" content="#131713" />
+  <meta name="theme-color" content="#0b4f4a" />
+  <meta name="theme-color" content="#f7f1e6" media="(max-width: 680px)" />
+  <script>
+    document.documentElement.classList.add('has-js');
+  </script>
   <meta property="og:title" content="Grace Wood Service Villa — Pulpally, Wayanad" />
   <meta
     property="og:description"
     content="A private three-bedroom service villa in Pulpally, Wayanad, Kerala."
   />
-  <meta property="og:image" content="assets/img/villa-exterior.jpg" />
+  <meta property="og:image" content="assets/img/hero-villa.jpg" />
   <link rel="icon" href="assets/img/logo.png" />
   <link rel="preload" href="assets/fonts/gambetta-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/gambetta-400-italic.woff2" as="font" type="font/woff2" crossorigin />
@@ -22,6 +26,7 @@
   <link rel="preload" href="assets/fonts/satoshi-500.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="assets/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/theme.css" />
 </head>
 <body>
   <span class="scroll-progress" id="scroll-progress" aria-hidden="true"></span>
@@ -52,22 +57,28 @@
       <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 22v-7M12 15 8 12M12 15l4-3" /><path d="m12 2 5 8h-3l4 6H6l4-6H7Z" /></symbol>
       <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-3 4.5v5a2 2 0 0 0 2 2h1Zm0 0v7" /></symbol>
       <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" /><path d="M6 2v2M10 2v2M14 2v2" /></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2v-3.5a2 2 0 0 0-1.1-1.8l-1.4-.7-2-3.5A2 2 0 0 0 14.7 6H9.3a2 2 0 0 0-1.8 1.5l-2 3.5-1.4.7A2 2 0 0 0 3 13.5V17h2" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /><path d="M9 17h6" /></symbol>
       <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M2 9a16 16 0 0 1 20 0" /><path d="M12 20h.01" /></symbol>
     </defs>
   </svg>
 
   <div class="splash" id="splash" aria-hidden="true">
     <div class="splash-inner">
-      <img
-        class="splash-logo"
-        src="assets/img/logo-ivory.png"
-        alt=""
-        width="220"
-        height="110"
-      />
+      <picture class="splash-mark">
+        <!-- Phones get the light splash, so the mark switches to ink. -->
+        <source media="(max-width: 680px)" srcset="assets/img/logo-ink.png" />
+        <img
+          class="splash-logo"
+          src="assets/img/logo-ivory.png"
+          alt=""
+          width="220"
+          height="110"
+        />
+      </picture>
       <span class="splash-rule"></span>
       <span class="splash-meta">Pulpally · Wayanad · 820 m</span>
     </div>
+    <span class="splash-progress" aria-hidden="true"></span>
   </div>
 
   <header class="site-header is-over-hero" id="site-header">
@@ -90,7 +101,10 @@
           <svg aria-hidden="true"><use href="#i-phone" /></svg>
           <span>+91 98470 12345</span>
         </a>
-        <a class="btn btn--primary btn--sm header-book" href="#booking">Request dates</a>
+        <a class="btn btn--primary btn--sm header-book" href="#booking" data-avail>Request dates</a>
+        <a class="header-call-mobile" href="tel:+919847012345" aria-label="Call Grace Wood Service Villa">
+          <svg aria-hidden="true"><use href="#i-phone" /></svg>
+        </a>
         <button
           type="button"
           class="menu-toggle"
@@ -116,7 +130,7 @@
       <a href="#booking">Rates &amp; booking</a>
     </div>
     <div class="mobile-menu-foot">
-      <a class="btn btn--primary btn--wide" href="#booking">Request dates</a>
+      <a class="btn btn--primary btn--wide" href="#booking" data-avail>Request dates</a>
       <div class="mobile-menu-contact">
         <a href="tel:+919847012345">+91 98470 12345</a>
         <a href="mailto:gracewoodvilla@gmail.com">gracewoodvilla@gmail.com</a>
@@ -128,18 +142,55 @@
     <!-- Full-bleed atmospheric Hero -->
     <section class="hero" id="hero">
       <div class="hero-backdrop" aria-hidden="true">
-        <video
-          class="hero-bg-video"
-          id="hero-video"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="auto"
-          poster="assets/img/hero-mist-poster.jpg"
-        >
-          <source src="assets/video/hero-mist.mp4" type="video/mp4" />
-        </video>
+        <img
+          class="hero-bg-mobile hero-slide hero-slide--villa-front is-active"
+          data-hero-group="mobile"
+          src="assets/img/hero-villa-mobile.jpg"
+          alt=""
+          width="760"
+          height="624"
+          fetchpriority="high"
+        />
+        <img
+          class="hero-bg-mobile hero-slide hero-slide--facade"
+          data-hero-group="mobile"
+          src="assets/img/hero-villa-dusk-mobile.jpg"
+          alt=""
+          width="760"
+          height="624"
+          loading="lazy"
+        />
+        <img
+          class="hero-bg-mobile hero-slide"
+          data-hero-group="mobile"
+          src="assets/img/hero-kitchen-mobile.jpg"
+          alt=""
+          width="760"
+          height="624"
+          loading="lazy"
+        />
+        <img
+          class="hero-bg-mobile hero-slide"
+          data-hero-group="mobile"
+          src="assets/img/sign.jpg"
+          alt=""
+          width="1200"
+          height="900"
+          loading="lazy"
+        />
+        <img
+          class="hero-bg-desktop hero-slide is-active"
+          data-hero-group="desktop"
+          src="assets/img/hero-villa.jpg"
+          alt=""
+          width="1200"
+          height="1338"
+          fetchpriority="high"
+        />
+        <span class="hero-photo-badge">
+          <strong>₹12,000</strong>
+          <span>per night · entire villa</span>
+        </span>
         <div class="hero-scrim"></div>
       </div>
 
@@ -153,24 +204,32 @@
             A private service villa <em>in the hills of Wayanad</em>
           </h1>
           <p class="hero-lead hero-enter" style="--d: 2">
-            Three bedrooms, a quiet garden, and the entire house to yourselves in
-            Pulpally — with a resident caretaker, home-cooked Kerala meals on
-            request, and no other guests.
+            <span class="hero-lead-full">
+              Three bedrooms, a paved courtyard, and the entire house to yourselves
+              in Pulpally — with a resident caretaker, home-cooked Kerala meals on
+              request, and no other guests.
+            </span>
+            <span class="hero-lead-short" aria-hidden="true">
+              Your own three-bedroom house, a quiet courtyard, and no other guests.
+            </span>
           </p>
           <div class="hero-actions hero-enter" style="--d: 3">
-            <a class="btn btn--ivory" href="#booking">Request dates</a>
+            <a class="btn btn--ivory" href="#booking" data-avail>Check availability</a>
             <a class="btn btn--hero-ghost" href="#villa">
               Explore the villa
               <svg aria-hidden="true"><use href="#i-arrow-down" /></svg>
             </a>
           </div>
-          <p class="hero-scroll-cue hero-enter" style="--d: 4" aria-hidden="true">
+          <p class="hero-note hero-enter" style="--d: 5">
+            No payment now · the host confirms your dates directly
+          </p>
+          <p class="hero-scroll-cue hero-enter" style="--d: 6" aria-hidden="true">
             <span class="hero-scroll-line"></span>
             <span>Scroll to discover</span>
           </p>
         </div>
 
-        <dl class="fact-strip hero-enter" style="--d: 5">
+        <dl class="fact-strip hero-enter" style="--d: 6">
           <div class="fact-item">
             <dt>The villa</dt>
             <dd>Entire house</dd>
@@ -189,6 +248,60 @@
           </div>
         </dl>
       </div>
+
+      <div class="hero-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 110" preserveAspectRatio="none" focusable="false">
+          <path d="M0 66C210 18 392 92 646 62 900 32 1132 8 1440 48V110H0Z" fill="#f7f1e6" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- How booking works -->
+    <section class="section section--stone steps-band" id="how">
+      <div class="container">
+        <header class="section-head section-head--center reveal">
+          <p class="eyebrow">Booking in three steps</p>
+          <h2 class="section-title">From “are the dates free?” to the keys in your hand</h2>
+          <p class="section-lead">
+            No booking fee, no call centre, no waiting on a platform. You talk
+            to the host, and the whole villa is held for your group.
+          </p>
+        </header>
+
+        <ol class="steps-grid">
+          <li class="step-card reveal" style="--delay: 0ms">
+            <span class="step-num">01</span>
+            <h3>Send your dates</h3>
+            <p>
+              Tell us your check-in, check-out and group size. The enquiry form
+              takes about a minute.
+            </p>
+          </li>
+          <li class="step-card reveal" style="--delay: 80ms">
+            <span class="step-num">02</span>
+            <h3>The host confirms</h3>
+            <p>
+              We reply on WhatsApp or by phone with availability and the exact
+              rate for your dates.
+            </p>
+          </li>
+          <li class="step-card reveal" style="--delay: 160ms">
+            <span class="step-num">03</span>
+            <h3>Arrive and settle in</h3>
+            <p>
+              Check in after 1 pm. The caretaker hands over the keys, shows you
+              around, and leaves you to the house.
+            </p>
+          </li>
+        </ol>
+
+        <p class="steps-foot reveal">
+          <a class="btn btn--primary" href="#booking" data-avail>
+            Start with your dates
+            <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
+          </a>
+        </p>
+      </div>
     </section>
 
     <!-- The Villa -->
@@ -196,9 +309,11 @@
       <div class="container villa-split">
         <figure class="villa-media reveal">
           <img
-            src="assets/img/villa-exterior.jpg"
-            alt="Grace Wood Service Villa with tiled roof, shaded veranda and private lawn in Wayanad"
+            src="assets/img/villa-front.jpg"
+            alt="Grace Wood Service Villa, a white house with a red tiled roof and wooden windows in Pulpally, Wayanad"
             loading="lazy"
+            width="1100"
+            height="1226"
           />
         </figure>
 
@@ -208,8 +323,8 @@
           <p>
             Grace Wood sits just outside Pulpally town on the quieter eastern
             side of Wayanad. When you stay here, the entire three-bedroom house
-            is yours — a breezy family living hall, a working kitchen, a shaded
-            veranda, and a calm garden surrounded by greenery.
+            is yours — a family living hall, a working kitchen, a shaded
+            veranda, and a paved courtyard ringed by coconut palms.
           </p>
           <p>
             There is no lobby, no shared corridor, and no set schedule. A
@@ -249,30 +364,39 @@
       <div class="container estate-grid">
         <div class="estate-text reveal">
           <p class="eyebrow">02 · Evenings &amp; grounds</p>
-          <h2 class="section-title">Quiet mornings on the veranda, warm embers at dusk</h2>
+          <h2 class="section-title">Slow mornings on the veranda, quiet evenings in the courtyard</h2>
           <p>
-            Start the day with hot filter coffee on the veranda while hill mist
-            clears over Pulpally, and wind down after dark around a stone
-            campfire hearth with barbecue on the lawn.
+            Start the day with hot filter coffee on the veranda while the
+            courtyard wakes up, and wind down after dark under the palms with
+            the compound lights on and the gate closed behind you.
           </p>
           <dl class="estate-figures">
             <div>
               <dt>Outdoor space</dt>
-              <dd>Shaded veranda · Private lawn · Stone campfire hearth</dd>
+              <dd>Shaded veranda · Paved courtyard · Coconut palms</dd>
             </div>
             <div>
               <dt>Care &amp; comfort</dt>
-              <dd>Resident caretaker · 24/7 power backup · High-speed Wi-Fi</dd>
+              <dd>Resident caretaker · Gated compound · High-speed Wi-Fi</dd>
             </div>
           </dl>
         </div>
         <figure class="estate-media reveal" style="--delay: 80ms">
           <img
-            class="grade-campfire"
-            src="assets/img/space-campfire.jpg"
-            alt="Stone campfire hearth burning warmly at dusk at Grace Wood Service Villa"
+            src="assets/img/veranda.jpg"
+            alt="The shaded veranda with wooden doors and a decorative window grille"
             loading="lazy"
+            width="1200"
+            height="900"
           />
+          <figcaption class="host-note">
+            <span class="host-note-label">The Grace Wood promise</span>
+            <p>
+              One group at a time. The whole house, the veranda and the
+              courtyard are yours for the length of your stay.
+            </p>
+            <span class="host-note-by">No shared corridors · no other guests</span>
+          </figcaption>
         </figure>
       </div>
     </section>
@@ -295,7 +419,7 @@
               <span class="space-tab-index">01</span>
               <span class="space-tab-body">
                 <span class="space-tab-name">Family living hall</span>
-                <span class="space-tab-cat">Interior · Dining</span>
+                <span class="space-tab-cat">Interior · Seating</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
@@ -303,39 +427,39 @@
               <span class="space-tab-index">02</span>
               <span class="space-tab-body">
                 <span class="space-tab-name">Master bedroom</span>
-                <span class="space-tab-cat">Bedroom · Attached bath</span>
+                <span class="space-tab-cat">Bedroom · Green room</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
             <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="guest">
               <span class="space-tab-index">03</span>
               <span class="space-tab-body">
-                <span class="space-tab-name">Garden &amp; veranda</span>
-                <span class="space-tab-cat">Outdoor · 2 guest rooms</span>
+                <span class="space-tab-name">Guest bedrooms</span>
+                <span class="space-tab-cat">2 rooms · Shared bath</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
             <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="kitchen">
               <span class="space-tab-index">04</span>
               <span class="space-tab-body">
-                <span class="space-tab-name">Kitchen &amp; Kerala dining</span>
+                <span class="space-tab-name">Kitchen &amp; dining</span>
                 <span class="space-tab-cat">Self-catering · Cook</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
-            <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="campfire">
+            <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="bath">
               <span class="space-tab-index">05</span>
               <span class="space-tab-body">
-                <span class="space-tab-name">Campfire &amp; barbecue</span>
-                <span class="space-tab-cat">Outdoor hearth</span>
+                <span class="space-tab-name">Bathrooms</span>
+                <span class="space-tab-cat">2 · Tiled</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
-            <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="surroundings">
+            <button class="space-tab" type="button" role="tab" aria-selected="false" data-space="courtyard">
               <span class="space-tab-index">06</span>
               <span class="space-tab-body">
-                <span class="space-tab-name">Kabini &amp; nearby Wayanad</span>
-                <span class="space-tab-cat">10 min away</span>
+                <span class="space-tab-name">Courtyard &amp; parking</span>
+                <span class="space-tab-cat">Outdoor · Gated</span>
               </span>
               <svg aria-hidden="true"><use href="#i-chevron-right" /></svg>
             </button>
@@ -345,41 +469,43 @@
             <figure class="space-photo">
               <img
                 id="space-image"
-                src="assets/img/space-living.jpg"
-                alt="The open family living hall at Grace Wood"
+                src="assets/img/living-hall.jpg"
+                alt="The family living hall with a wooden bench and TV at Grace Wood"
                 loading="lazy"
+                width="1200"
+                height="750"
               />
               <figcaption class="space-photo-caption">
                 <span class="space-photo-idx" id="space-idx">01</span>
-                <span id="space-tagline">An open room for long conversations and slow breakfasts</span>
+                <span id="space-tagline">Wooden bench seating, a TV, and light from the veranda</span>
               </figcaption>
             </figure>
 
             <div class="space-detail" id="space-detail">
               <div class="space-detail-head">
-                <p class="eyebrow" id="space-category">Interior · Dining</p>
+                <p class="eyebrow" id="space-category">Interior · Seating</p>
                 <h3 id="space-name">Family living hall</h3>
               </div>
               <p id="space-description" class="space-description">
-                The heart of the house: a generous living and dining hall with large
-                windows on both sides. Cross ventilation keeps it cool through the
-                day, and the teakwood sofa, dining table and smart TV make it easy
-                to settle in.
+                The heart of the house: a hall with a solid wooden bench, a TV,
+                a ceiling fan and the ornate window grille that opens to the
+                veranda. Cool and shaded through the day, and easy to settle
+                into after a long drive.
               </p>
 
               <p class="spec-line" id="space-specs">
-                650 sq ft · Sofa seating · Smart TV · 6-seater dining
+                Bench seating · TV · Ceiling fan · Opens to the veranda
               </p>
 
               <ul class="check-list" id="space-highlights">
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>High-speed Wi-Fi throughout the villa</span></li>
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Solid wooden furniture and board games</span></li>
-                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Direct access to the front garden and veranda</span></li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Wooden bench and easy seating for the whole group</span></li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>TV and ceiling fan in the hall</span></li>
+                <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Opens straight onto the shaded veranda</span></li>
               </ul>
 
               <div class="space-foot">
                 <span>Entire villa · 3 bedrooms · Private stay</span>
-                <a class="link-inline" href="#booking">
+                <a class="link-inline" href="#booking" data-avail>
                   Check dates
                   <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
                 </a>
@@ -393,7 +519,7 @@
     <!-- Amenities -->
     <section class="section section--stone" id="amenities">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head section-head--center reveal">
           <p class="eyebrow">04 · What is included</p>
           <h2 class="section-title">Everything needed for a calm stay</h2>
           <p class="section-lead">
@@ -414,18 +540,18 @@
           <article class="amenity-cell reveal" style="--delay: 50ms">
             <div class="amenity-cell-top">
               <span class="amenity-num">02</span>
-              <span class="amenity-icon"><svg aria-hidden="true"><use href="#i-flame" /></svg></span>
+              <span class="amenity-icon"><svg aria-hidden="true"><use href="#i-car" /></svg></span>
             </div>
-            <h3>Campfire evenings</h3>
-            <p>A stone hearth in the garden, firewood arranged by the caretaker, and a barbecue grill for your group.</p>
+            <h3>Covered parking</h3>
+            <p>A covered car port inside the gated compound, with a paved courtyard for easy arrivals and departures.</p>
           </article>
           <article class="amenity-cell reveal" style="--delay: 100ms">
             <div class="amenity-cell-top">
               <span class="amenity-num">03</span>
               <span class="amenity-icon"><svg aria-hidden="true"><use href="#i-tree" /></svg></span>
             </div>
-            <h3>Private garden &amp; lawn</h3>
-            <p>Shaded veranda seating and an open lawn surrounded by greenery for children and relaxed mornings.</p>
+            <h3>Gated courtyard &amp; garden</h3>
+            <p>A paved courtyard, planted beds and coconut palms inside a walled, gated compound, lit after dark.</p>
           </article>
           <article class="amenity-cell reveal" style="--delay: 150ms">
             <div class="amenity-cell-top">
@@ -448,8 +574,8 @@
               <span class="amenity-num">06</span>
               <span class="amenity-icon"><svg aria-hidden="true"><use href="#i-wifi" /></svg></span>
             </div>
-            <h3>Quietly workable</h3>
-            <p>High-speed Wi-Fi and 24/7 power backup for remote work days in a calm setting.</p>
+            <h3>A desk in every bedroom</h3>
+            <p>Each bedroom has a study desk and wall fan, with Wi-Fi through the house for remote work days.</p>
           </article>
         </div>
       </div>
@@ -458,11 +584,11 @@
     <!-- Gallery -->
     <section class="section section--elevated" id="gallery">
       <div class="container">
-        <header class="section-head reveal">
+        <header class="section-head section-head--center reveal">
           <p class="eyebrow">05 · A closer look</p>
           <h2 class="section-title">The villa, the rooms, the evenings</h2>
           <p class="section-lead">
-            Six frames from around the house and nearby Wayanad. Select any
+            Six frames from around the house and its grounds. Select any
             photograph to view it larger.
           </p>
         </header>
@@ -471,19 +597,19 @@
           <button
             class="gallery-item gallery-item--feature reveal"
             type="button"
-            data-src="assets/img/hero-hills.jpg"
-            data-title="Morning mist over the hills"
-            data-category="Wayanad"
-            data-caption="Quiet highland country around Pulpally in the early morning"
-            aria-label="View photo: Morning mist over the hills"
+            data-src="assets/img/hero-villa.jpg"
+            data-title="The villa and courtyard"
+            data-category="The villa"
+            data-caption="Red-tiled roof, wooden windows and a paved courtyard in Pulpally"
+            aria-label="View photo: The villa and courtyard"
           >
             <span class="gallery-thumb">
-              <img src="assets/img/hero-hills.jpg" alt="Morning mist over the Wayanad hills" loading="lazy" />
+              <img src="assets/img/hero-villa.jpg" alt="Grace Wood Service Villa with its red tiled roof and courtyard" loading="lazy" width="1200" height="1338" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
-              <strong>Morning mist over the hills</strong>
-              <span>Wayanad</span>
+              <strong>The villa &amp; courtyard</strong>
+              <span>The villa</span>
             </span>
           </button>
 
@@ -491,18 +617,18 @@
             class="gallery-item reveal"
             style="--delay: 60ms"
             type="button"
-            data-src="assets/img/villa-exterior.jpg"
-            data-title="The villa and veranda"
+            data-src="assets/img/veranda.jpg"
+            data-title="The shaded veranda"
             data-category="The villa"
-            data-caption="Tiled roof, shaded wooden veranda and private green lawn"
-            aria-label="View photo: The villa and veranda"
+            data-caption="A covered sit-out along the house with wooden doors, wall lamps and a decorative window grille"
+            aria-label="View photo: The shaded veranda"
           >
             <span class="gallery-thumb">
-              <img src="assets/img/villa-exterior.jpg" alt="Grace Wood Service Villa exterior and garden" loading="lazy" />
+              <img src="assets/img/veranda.jpg" alt="The shaded veranda with a wooden door and decorative window grille" loading="lazy" width="1200" height="900" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
-              <strong>The villa &amp; veranda</strong>
+              <strong>The shaded veranda</strong>
               <span>The villa</span>
             </span>
           </button>
@@ -511,14 +637,14 @@
             class="gallery-item reveal"
             style="--delay: 120ms"
             type="button"
-            data-src="assets/img/space-living.jpg"
+            data-src="assets/img/living-hall.jpg"
             data-title="The family living hall"
             data-category="Interiors"
-            data-caption="Teakwood sofa, dining table and large windows open to the greenery"
+            data-caption="Wooden bench seating, a TV and the ornate window grille opening to the veranda"
             aria-label="View photo: The family living hall"
           >
             <span class="gallery-thumb">
-              <img src="assets/img/space-living.jpg" alt="The family living hall" loading="lazy" />
+              <img src="assets/img/living-hall.jpg" alt="The family living hall with a wooden bench and TV" loading="lazy" width="1200" height="750" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
@@ -531,14 +657,14 @@
             class="gallery-item reveal"
             style="--delay: 60ms"
             type="button"
-            data-src="assets/img/space-master.jpg"
+            data-src="assets/img/bedroom-master.jpg"
             data-title="Master bedroom"
             data-category="Bedrooms"
-            data-caption="A king bed, fresh cotton linen and shuttered windows facing the garden"
+            data-caption="Wood-finished ceiling, a green accent wall and a wooden double bed"
             aria-label="View photo: Master bedroom"
           >
             <span class="gallery-thumb">
-              <img src="assets/img/space-master.jpg" alt="Master bedroom with a king bed" loading="lazy" />
+              <img src="assets/img/bedroom-master.jpg" alt="Master bedroom with a wooden double bed and green accent wall" loading="lazy" width="1200" height="750" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
@@ -551,19 +677,19 @@
             class="gallery-item reveal"
             style="--delay: 120ms"
             type="button"
-            data-src="assets/img/space-campfire.jpg"
-            data-title="Campfire evenings"
-            data-category="Experiences"
-            data-caption="Warm embers in the stone hearth beneath quiet Wayanad twilight skies"
-            aria-label="View photo: Campfire evenings"
+            data-src="assets/img/kitchen.jpg"
+            data-title="Kitchen &amp; dining"
+            data-category="Interiors"
+            data-caption="The blue modular kitchen with a long work counter, sink and cabinets"
+            aria-label="View photo: Kitchen and dining"
           >
             <span class="gallery-thumb">
-              <img class="grade-campfire" src="assets/img/space-campfire.jpg" alt="Campfire burning in a stone hearth at dusk" loading="lazy" />
+              <img src="assets/img/kitchen.jpg" alt="The blue modular kitchen with a work counter and sink at Grace Wood" loading="lazy" width="1200" height="750" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
-              <strong>Campfire evenings</strong>
-              <span>Experiences</span>
+              <strong>Kitchen &amp; dining</strong>
+              <span>Interiors</span>
             </span>
           </button>
 
@@ -571,19 +697,19 @@
             class="gallery-item reveal"
             style="--delay: 180ms"
             type="button"
-            data-src="assets/img/kerala-dining.jpg"
-            data-title="Kerala home cooking"
-            data-category="Dining"
-            data-caption="Fresh appam, vegetable stew and black coffee, prepared on request"
-            aria-label="View photo: Kerala home cooking"
+            data-src="assets/img/caretaker.jpg"
+            data-title="The resident caretaker"
+            data-category="The grounds"
+            data-caption="The resident caretaker watering the garden and courtyard at Grace Wood"
+            aria-label="View photo: The resident caretaker"
           >
             <span class="gallery-thumb">
-              <img src="assets/img/kerala-dining.jpg" alt="Appam, vegetable stew and black coffee" loading="lazy" />
+              <img src="assets/img/caretaker.jpg" alt="The resident caretaker watering the garden at Grace Wood Service Villa" loading="lazy" width="1200" height="713" />
               <span class="gallery-expand" aria-hidden="true"><svg><use href="#i-maximize" /></svg></span>
             </span>
             <span class="gallery-caption">
-              <strong>Kerala home cooking</strong>
-              <span>Dining</span>
+              <strong>The resident caretaker</strong>
+              <span>The grounds</span>
             </span>
           </button>
         </div>
@@ -654,11 +780,13 @@
         <div class="location-visual reveal" style="--delay: 80ms">
           <figure class="location-frame">
             <img
-              src="assets/img/kabini-river.jpg"
-              alt="Calm morning view of the bamboo-lined Kabini river near Pulpally, Wayanad"
+              src="assets/img/location-gate.jpg"
+              alt="The paved drive and gate at Grace Wood Service Villa, ringed by coconut palms"
               loading="lazy"
+              width="1100"
+              height="906"
             />
-            <figcaption>Kabini river · 10 minutes from the villa</figcaption>
+            <figcaption>The gated drive · 5 minutes from Pulpally town</figcaption>
           </figure>
           <div class="location-note">
             <span>Driving times</span>
@@ -666,43 +794,72 @@
           </div>
         </div>
       </div>
+      <div class="section-wave section-wave--booking" aria-hidden="true">
+        <svg viewBox="0 0 1440 80" preserveAspectRatio="none" focusable="false">
+          <path d="M0 46C236 78 452 10 744 34 1036 58 1240 80 1440 30V80H0Z" fill="#0b4f4a" />
+        </svg>
+      </div>
     </section>
 
     <!-- Booking -->
     <section class="section section--canopy booking" id="booking">
-      <div class="container booking-grid">
-        <div class="booking-copy reveal">
+      <div class="container">
+        <header class="section-head section-head--center booking-head reveal">
           <p class="eyebrow">07 · Rates &amp; booking</p>
-          <h2 class="section-title">Your stay, your dates</h2>
-          <p class="booking-intro">
-            The whole villa is yours for the night. Tell us when you would like
-            to visit and the host will confirm availability directly.
+          <h2 class="section-title">One villa, one rate, no surprises</h2>
+          <p class="section-lead">
+            The whole house is yours for the night. Tell us your dates and the
+            host confirms availability directly — no booking fee and no platform
+            in between.
           </p>
+        </header>
 
-          <div class="rate-block">
-            <span class="rate-label">Entire villa, per night</span>
-            <strong class="rate-figure">₹12,000</strong>
-            <span class="rate-note">For up to 8 guests · ₹1,000 per extra guest, up&nbsp;to&nbsp;15</span>
-          </div>
-
-          <ul class="booking-list">
-            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Entire 3-bedroom villa, living hall, and kitchen</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Campfire firewood and private lawn included</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Kerala meals and barbecue available on request</span></li>
-            <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Confirmed directly with the host</span></li>
-          </ul>
-
-          <div class="booking-contact">
-            <a class="btn btn--dark-outline" href="tel:+919847012345">
-              <svg aria-hidden="true"><use href="#i-phone" /></svg>
-              Call the host
-            </a>
-            <a class="btn btn--dark-outline" href="https://wa.me/919847012345?text=Hello%20Grace%20Wood%20Service%20Villa%2C%20I%20would%20like%20to%20check%20availability." target="_blank" rel="noopener">
-              <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
-              Message on WhatsApp
-            </a>
-          </div>
+        <div class="rate-cards reveal">
+          <article class="rate-card rate-card--feature">
+            <span class="rate-card-label">Entire villa</span>
+            <p class="rate-card-price"><strong>₹12,000</strong><span>per night</span></p>
+            <p class="rate-card-note">Up to 8 guests · 3 bedrooms · 2 baths</p>
+          </article>
+          <article class="rate-card">
+            <span class="rate-card-label">Extra guest</span>
+            <p class="rate-card-price"><strong>₹1,000</strong><span>per night</span></p>
+            <p class="rate-card-note">Up to 15 guests in total</p>
+          </article>
+          <article class="rate-card">
+            <span class="rate-card-label">Kerala meals</span>
+            <p class="rate-card-price"><strong>On request</strong></p>
+            <p class="rate-card-note">Breakfast, lunch and dinner cooked at the villa</p>
+          </article>
         </div>
+
+        <div class="booking-grid">
+          <div class="booking-copy reveal">
+            <p class="eyebrow">Direct with the host</p>
+            <h3 class="booking-subtitle">What is included</h3>
+            <ul class="booking-list">
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Entire 3-bedroom villa, living hall, and kitchen</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Covered parking and the private courtyard included</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Kerala home-cooked meals available on request</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Confirmed directly with the host</span></li>
+            </ul>
+
+            <p class="booking-note">
+              No payment now. The host replies with availability and the exact
+              rate for your dates, and the villa is held for your group once you
+              confirm.
+            </p>
+
+            <div class="booking-contact">
+              <a class="btn btn--dark-outline" href="tel:+919847012345">
+                <svg aria-hidden="true"><use href="#i-phone" /></svg>
+                Call the host
+              </a>
+              <a class="btn btn--dark-outline" href="https://wa.me/919847012345?text=Hello%20Grace%20Wood%20Service%20Villa%2C%20I%20would%20like%20to%20check%20availability." target="_blank" rel="noopener">
+                <svg class="icon-wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>
+                Message on WhatsApp
+              </a>
+            </div>
+          </div>
 
         <div class="booking-card reveal" style="--delay: 80ms">
           <div class="booking-card-head">
@@ -776,7 +933,7 @@
                 <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
               </button>
               <button class="btn btn--outline btn--wide" type="button" id="whatsapp-booking">
-                <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+                <svg class="icon-wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>
                 Send details on WhatsApp
               </button>
             </div>
@@ -802,13 +959,14 @@
             <div class="confirmation-ref" id="confirmation-ref">Reference: GW-000000</div>
             <div class="confirmation-actions">
               <a class="btn btn--primary" id="confirmation-whatsapp" href="https://wa.me/919847012345" target="_blank" rel="noopener">
-                <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+                <svg class="icon-wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>
                 Send on WhatsApp
               </a>
               <button class="btn btn--outline" type="button" id="confirmation-reset">New enquiry</button>
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   </main>
@@ -836,7 +994,7 @@
           </div>
           <div class="footer-col">
             <h4>Plan your stay</h4>
-            <a href="#booking">Check availability</a>
+            <a href="#booking" data-avail>Check availability</a>
             <a href="#wayanad">Wayanad</a>
             <a href="tel:+919847012345">+91 98470 12345</a>
             <a href="mailto:gracewoodvilla@gmail.com">gracewoodvilla@gmail.com</a>
@@ -868,9 +1026,85 @@
     rel="noopener"
     aria-label="Message Grace Wood on WhatsApp"
   >
-    <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+    <svg class="icon-wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>
     <span>WhatsApp host</span>
   </a>
+
+  <!-- Availability dialog -->
+  <div
+    class="avail"
+    id="avail-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="avail-title"
+    hidden
+  >
+    <div class="avail-backdrop" data-avail-close></div>
+
+    <div class="avail-panel" tabindex="-1">
+      <div class="avail-head">
+        <p class="eyebrow">Direct with the host</p>
+        <button class="avail-close" type="button" id="avail-close" aria-label="Close availability check">
+          <svg aria-hidden="true"><use href="#i-x" /></svg>
+        </button>
+      </div>
+
+      <h2 class="avail-title" id="avail-title">Check availability</h2>
+      <p class="avail-lead">
+        Pick your dates and send them to the host. Nothing is charged here.
+      </p>
+
+      <div class="avail-grid">
+        <div class="field">
+          <label for="avail-checkin">Check in</label>
+          <input id="avail-checkin" name="avail-checkin" type="date" />
+        </div>
+        <div class="field">
+          <label for="avail-checkout">Check out</label>
+          <input id="avail-checkout" name="avail-checkout" type="date" />
+        </div>
+        <div class="field field--full">
+          <label>Guests</label>
+          <div class="stepper">
+            <span class="stepper-value" id="avail-guest-value">8 guests</span>
+            <div class="stepper-controls">
+              <button type="button" id="avail-guest-minus" aria-label="One fewer guest">
+                <svg aria-hidden="true"><use href="#i-minus" /></svg>
+              </button>
+              <button type="button" id="avail-guest-plus" aria-label="One more guest">
+                <svg aria-hidden="true"><use href="#i-plus" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="avail-summary">
+        <div class="avail-summary-row">
+          <span id="avail-nights">2 nights</span>
+          <strong id="avail-rate">₹12,000 / night</strong>
+        </div>
+        <div class="avail-summary-total">
+          <span>Estimated villa rent</span>
+          <strong id="avail-total">₹24,000</strong>
+        </div>
+      </div>
+
+      <div class="avail-actions">
+        <a class="btn btn--primary btn--wide" id="avail-wa" href="https://wa.me/919847012345" target="_blank" rel="noopener">
+          <svg class="icon-wa" aria-hidden="true"><use href="#i-whatsapp" /></svg>
+          Send dates on WhatsApp
+        </a>
+        <button class="btn btn--outline btn--wide" type="button" id="avail-full">
+          Open the full enquiry form
+        </button>
+      </div>
+
+      <p class="avail-note">
+        The host confirms availability and the exact rate for your dates.
+      </p>
+    </div>
+  </div>
 
   <!-- Lightbox -->
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden>
@@ -896,5 +1130,6 @@
   </div>
 
   <script src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/firebase.js"></script>
 </body>
 </html>

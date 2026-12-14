@@ -120,6 +120,99 @@
   var prefersReducedMotion =
     window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ------------------------------------------------------------
+     Rotating hero photography
+     ------------------------------------------------------------ */
+
+  (function initHeroSlides() {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+    if (slides.length < 2) return;
+
+    var groups = {};
+    slides.forEach(function (slide) {
+      var name = slide.getAttribute('data-hero-group') || 'default';
+      if (!groups[name]) groups[name] = [];
+      groups[name].push(slide);
+    });
+
+    var rotatable = Object.keys(groups).filter(function (name) {
+      return groups[name].length > 1;
+    });
+    if (!rotatable.length) return;
+
+    var mobileQuery = window.matchMedia('(max-width: 680px)');
+    var current = 0;
+    var timer = null;
+    var heroInView = true;
+
+    function paint(index) {
+      current = index;
+      rotatable.forEach(function (name) {
+        var set = groups[name];
+        var active = index % set.length;
+        set.forEach(function (slide, i) {
+          slide.classList.toggle('is-active', i === active);
+        });
+      });
+    }
+
+    function stop() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function start() {
+      if (prefersReducedMotion || timer || document.hidden || !heroInView) return;
+      timer = window.setInterval(function () {
+        paint(current + 1);
+      }, 5600);
+    }
+
+    if (prefersReducedMotion) return;
+
+    /* Load only this device's frames eagerly; the other pair stays deferred. */
+    var activeGroup = mobileQuery.matches ? 'mobile' : 'desktop';
+    if (groups[activeGroup]) {
+      groups[activeGroup].forEach(function (slide) {
+        slide.loading = 'eager';
+      });
+    }
+
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(
+        function (entries) {
+          heroInView = entries[0].isIntersecting;
+          if (heroInView) start();
+          else stop();
+        },
+        { threshold: 0.1 }
+      ).observe(hero);
+    } else {
+      start();
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if (mobileQuery.addEventListener) {
+      mobileQuery.addEventListener('change', function (event) {
+        var name = event.matches ? 'mobile' : 'desktop';
+        if (groups[name]) {
+          groups[name].forEach(function (slide) {
+            slide.loading = 'eager';
+          });
+        }
+        paint(current);
+        stop();
+        start();
+      });
+    }
+  })();
+
   function updateHeaderState() {
     var heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
     var pastHero = heroBottom <= 96;
@@ -222,34 +315,6 @@
   updateScrollMotion();
 
   /* ------------------------------------------------------------
-     Hero Video Viewport Playback
-     ------------------------------------------------------------ */
-
-  var heroVideo = document.getElementById('hero-video');
-  if (heroVideo) {
-    heroVideo.muted = true;
-    var playPromise = heroVideo.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(function () { /* Autoplay fallback handled by poster */ });
-    }
-
-    if ('IntersectionObserver' in window && hero) {
-      var videoObserver = new IntersectionObserver(
-        function (entries) {
-          if (entries[0].isIntersecting) {
-            var p = heroVideo.play();
-            if (p && typeof p.catch === 'function') p.catch(function () {});
-          } else {
-            heroVideo.pause();
-          }
-        },
-        { threshold: 0.05 }
-      );
-      videoObserver.observe(hero);
-    }
-  }
-
-  /* ------------------------------------------------------------
      Scroll Reveal Choreography
      ------------------------------------------------------------ */
 
@@ -282,103 +347,103 @@
     hall: {
       index: '01',
       name: 'Family living hall',
-      category: 'Interior · Dining',
-      image: 'assets/img/space-living.jpg',
+      category: 'Interior · Seating',
+      image: 'assets/img/living-hall.jpg',
       gradeClass: '',
-      alt: 'The open family living hall at Grace Wood',
-      tagline: 'An open room for long conversations and slow breakfasts',
+      alt: 'The family living hall with a wooden bench, TV and window grille at Grace Wood',
+      tagline: 'Wooden bench seating, a TV, and light from the veranda',
       description:
-        'The heart of the house: a generous living and dining hall with large windows on both sides. Cross ventilation keeps it cool through the day, and the teakwood sofa, dining table and smart TV make it easy to settle in.',
-      specs: ['650 sq ft', 'Sofa seating', 'Smart TV', '6-seater dining'],
+        'The heart of the house: a hall with a solid wooden bench, a TV, a ceiling fan and the ornate window grille that opens to the veranda. Cool and shaded through the day, and easy to settle into after a long drive.',
+      specs: ['Bench seating', 'TV', 'Ceiling fan', 'Opens to the veranda'],
       highlights: [
-        'High-speed Wi-Fi throughout the villa',
-        'Solid wooden furniture and board games',
-        'Direct access to the front garden and veranda',
+        'Wooden bench and easy seating for the whole group',
+        'TV and ceiling fan in the hall',
+        'Opens straight onto the shaded veranda',
       ],
     },
     master: {
       index: '02',
       name: 'Master bedroom',
-      category: 'Bedroom · Attached bath',
-      image: 'assets/img/space-master.jpg',
+      category: 'Bedroom · Green room',
+      image: 'assets/img/bedroom-master.jpg',
       gradeClass: '',
-      alt: 'Master bedroom with a king bed and shuttered window overlooking greenery',
-      tagline: 'A king bed, a private bath, and quiet Wayanad mornings',
+      alt: 'Master bedroom with a wooden double bed, green accent wall and wood-finished ceiling',
+      tagline: 'A wooden double bed under a warm wood-finished ceiling',
       description:
-        'The main bedroom opens onto the quiet garden side of the house. Teakwood furniture, crisp cotton linen and an attached bathroom with hot water make it an easy place to rest.',
-      specs: ['King bed', 'Attached bath', 'Hot water', 'Garden view'],
+        'The main bedroom has a green accent wall, a wooden double bed, fresh white linen, a wardrobe and a study desk. Wooden louvre windows keep the air moving, and the room stays quiet at the back of the house.',
+      specs: ['Double bed', 'Wardrobe', 'Study desk', 'Wall fan'],
       highlights: [
         'Fresh linen, blankets and towels provided',
-        'Shuttered wooden windows with natural airflow',
-        'Quiet corner away from the living hall',
+        'Wardrobe and study desk in the room',
+        'Wooden louvre windows for natural airflow',
       ],
     },
     guest: {
       index: '03',
-      name: 'Garden & veranda',
-      category: 'Outdoor · 2 guest rooms',
-      image: 'assets/img/villa-exterior.jpg',
+      name: 'Guest bedrooms',
+      category: '2 rooms · Shared bath',
+      image: 'assets/img/bedroom-blue.jpg',
       gradeClass: '',
-      alt: 'Shaded wooden veranda, guest bedroom wing and green lawn at Grace Wood Service Villa',
-      tagline: 'Two calm guest bedrooms off the veranda and a private green lawn',
+      alt: 'A guest bedroom with a blue accent wall and a wooden double bed',
+      tagline: 'A blue room and a lavender room, each with a double bed',
       description:
-        'The second and third bedrooms sit along the shaded veranda, each with a king bed and garden-facing windows sharing the common bath. Outside, the tiled veranda and open lawn give children and groups plenty of room.',
-      specs: ['2 king beds', 'Common bath', 'Shaded veranda', 'Private lawn'],
+        'The two guest bedrooms sit off the hall, one with a blue accent wall and one in soft lavender. Each has a wooden double bed, wardrobe, study desk and wall fan, and they share the second bathroom.',
+      specs: ['2 double beds', 'Wardrobes', 'Study desks', 'Shared bath'],
       highlights: [
-        'Extra mattresses available for groups up to 15 guests',
-        'Mosquito-mesh windows and cross ventilation',
-        'Open lawn for morning coffee and outdoor games',
+        'Two separate bedrooms, each with a double bed',
+        'Wardrobe and desk space in both rooms',
+        'Shared bathroom a few steps away',
       ],
     },
     kitchen: {
       index: '04',
-      name: 'Kitchen & Kerala dining',
+      name: 'Kitchen & dining',
       category: 'Self-catering · Cook',
-      image: 'assets/img/kerala-dining.jpg',
+      image: 'assets/img/kitchen.jpg',
       gradeClass: '',
-      alt: 'Fresh appam, vegetable stew and black coffee served on a teak table',
+      alt: 'The blue modular kitchen with a work counter and sink at Grace Wood',
       tagline: 'Cook for yourself, or ask the local cook to prepare Kerala meals',
       description:
-        'A full working kitchen with a gas stove, refrigerator, cookware and filtered drinking water sits beside the dining hall. Brew morning coffee at your own pace, or request fresh appam, stew and home-cooked dinners.',
-      specs: ['Gas stove', 'Refrigerator', 'Cookware', 'Cook on request'],
+        'A blue modular kitchen with a long work counter, sink, cabinets and a separate cooking counter sits beside the dining space. Make morning coffee at your own pace, or request fresh Kerala meals from the local cook.',
+      specs: ['Modular kitchen', 'Work counter', 'Cabinets', 'Cook on request'],
       highlights: [
-        'Everything needed for self-cooking anytime',
-        'Traditional Kerala breakfast, lunch and dinner on request',
-        'Filtered drinking water supplied throughout your stay',
+        'Counter, sink and cabinets ready to use',
+        'Separate cooking counter at the rear',
+        'Traditional Kerala meals on request',
       ],
     },
-    campfire: {
+    bath: {
       index: '05',
-      name: 'Campfire & barbecue',
-      category: 'Outdoor hearth',
-      image: 'assets/img/space-campfire.jpg',
-      gradeClass: 'grade-campfire',
-      alt: 'Stone campfire hearth burning warmly on the lawn at twilight',
-      tagline: 'A stone hearth, clear skies, and nowhere else to be',
+      name: 'Bathrooms',
+      category: '2 · Tiled',
+      image: 'assets/img/bathroom.jpg',
+      gradeClass: '',
+      alt: 'A tiled bathroom with a wash basin, WC and shower area at Grace Wood',
+      tagline: 'Two clean, tiled bathrooms for the house',
       description:
-        'Evenings wind down around the fire. The caretaker lays out firewood and lights the stone hearth; there is a barbecue grill for your group, outdoor seating, and quiet night air.',
-      specs: ['Stone hearth', 'BBQ grill', 'Firewood', 'Outdoor seating'],
+        'Two tiled bathrooms serve the three bedrooms — one attached to the master, one shared by the guest rooms. Each has a wash basin, WC, running water and fresh towels for your stay.',
+      specs: ['2 bathrooms', 'Wash basin', 'WC', 'Running water'],
       highlights: [
-        'Campfire firewood included with your stay',
-        'Barbecue grill and skewers available',
-        'Warm outdoor lighting for relaxed evenings',
+        'One bathroom attached to the master bedroom',
+        'A second bathroom for the guest rooms',
+        'Fresh towels provided for every guest',
       ],
     },
-    surroundings: {
+    courtyard: {
       index: '06',
-      name: 'Kabini & nearby Wayanad',
-      category: '10 min away',
-      image: 'assets/img/kabini-river.jpg',
+      name: 'Courtyard & parking',
+      category: 'Outdoor · Gated',
+      image: 'assets/img/courtyard.jpg',
       gradeClass: '',
-      alt: 'Calm morning view of the bamboo-lined Kabini river near Pulpally, Wayanad',
-      tagline: 'Riverbanks, bamboo islands and forest trails a short drive away',
+      alt: 'The paved courtyard, drive and coconut palms at Grace Wood Service Villa',
+      tagline: 'A gated paved courtyard with covered parking and palms',
       description:
-        'Pulpally puts you close to the quieter eastern highlights of Wayanad: the Kabini riverbank is ten minutes away, Kuruva Island fifteen minutes, and Muthanga Wildlife Sanctuary twenty-five minutes.',
-      specs: ['Kabini 10 min', 'Kuruva 15 min', 'Muthanga 25 min', 'Pulpally 5 min'],
+        'The house sits inside a walled, gated compound with a paved courtyard, planted beds and coconut palms. There is a covered car port for your vehicle and warm compound lighting after dark.',
+      specs: ['Paved courtyard', 'Covered parking', 'Gated compound', 'Outdoor lighting'],
       highlights: [
-        'Easy morning drives to Kuruva Island and Kabini',
-        'Close to Pulpally town for shops and supplies',
-        'Return each evening to a completely private villa',
+        'Park your car inside the compound, under cover',
+        'Gated entrance with lighting at night',
+        'Palms and planted beds around the courtyard',
       ],
     },
   };
@@ -834,6 +899,221 @@
   }
 
   updateGuests(guests);
+
+  /* ------------------------------------------------------------
+     Availability dialog
+     A short dates-and-guests check that opens in place instead of
+     sending people to the bottom of the page.
+     ------------------------------------------------------------ */
+
+  var availDialog = document.getElementById('avail-dialog');
+  var availPanel = availDialog ? availDialog.querySelector('.avail-panel') : null;
+  var availClose = document.getElementById('avail-close');
+  var availFull = document.getElementById('avail-full');
+  var availWa = document.getElementById('avail-wa');
+  var availCheckin = document.getElementById('avail-checkin');
+  var availCheckout = document.getElementById('avail-checkout');
+  var availGuestValue = document.getElementById('avail-guest-value');
+  var availGuestMinus = document.getElementById('avail-guest-minus');
+  var availGuestPlus = document.getElementById('avail-guest-plus');
+  var availNights = document.getElementById('avail-nights');
+  var availRate = document.getElementById('avail-rate');
+  var availTotal = document.getElementById('avail-total');
+  var availReduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var availGuests = BASE_GUESTS;
+  var availOpener = null;
+  var availHideTimer = null;
+
+  if (availCheckin && availCheckout) {
+    var availToday = new Date();
+    availCheckin.min = toISODate(availToday);
+    availCheckin.value = toISODate(addDays(availToday, 2));
+    availCheckout.min = toISODate(addDays(availToday, 3));
+    availCheckout.value = toISODate(addDays(availToday, 5));
+  }
+
+  function availRateValue() {
+    return BASE_RATE + Math.max(0, availGuests - BASE_GUESTS) * EXTRA_GUEST_RATE;
+  }
+
+  function availNightsValue() {
+    return nightsBetween(
+      availCheckin ? availCheckin.value : '',
+      availCheckout ? availCheckout.value : ''
+    );
+  }
+
+  function availGuestLabel() {
+    return availGuests + (availGuests === 1 ? ' guest' : ' guests');
+  }
+
+  function availMessage(nights) {
+    return [
+      'Hello Grace Wood Service Villa, I would like to check availability.',
+      '',
+      'Check-in: ' + prettyDate(availCheckin ? availCheckin.value : ''),
+      'Check-out: ' + prettyDate(availCheckout ? availCheckout.value : ''),
+      'Guests: ' + availGuests,
+      'Nights: ' + nights,
+      'Estimated villa rent: ' + formatINR(nights * availRateValue()),
+      '',
+      'Could you please confirm availability?',
+    ].join('\n');
+  }
+
+  function updateAvail() {
+    var nights = availNightsValue();
+    var rate = availRateValue();
+
+    if (availGuestValue) availGuestValue.textContent = availGuestLabel();
+    if (availNights) {
+      availNights.textContent = nights > 0
+        ? nights + (nights === 1 ? ' night' : ' nights')
+        : 'Select your dates';
+    }
+    if (availRate) availRate.textContent = formatINR(rate) + ' / night';
+    if (availTotal) availTotal.textContent = nights > 0 ? formatINR(nights * rate) : '—';
+    if (availWa) {
+      availWa.href = nights > 0
+        ? whatsappLink(availMessage(nights))
+        : 'https://wa.me/' + WHATSAPP_NUMBER +
+          '?text=' + encodeURIComponent('Hello Grace Wood Service Villa, I would like to check availability.');
+    }
+  }
+
+  function updateAvailGuests(next) {
+    availGuests = Math.min(MAX_GUESTS, Math.max(1, next));
+    updateAvail();
+  }
+
+  function openAvail() {
+    if (!availDialog) return;
+    if (availHideTimer) {
+      clearTimeout(availHideTimer);
+      availHideTimer = null;
+    }
+    availOpener = document.activeElement;
+    availDialog.hidden = false;
+    document.documentElement.classList.add('has-avail');
+    updateAvail();
+    requestAnimationFrame(function () {
+      availDialog.classList.add('is-open');
+    });
+    window.setTimeout(function () {
+      if (availPanel && availDialog.classList.contains('is-open')) {
+        availPanel.focus({ preventScroll: true });
+      }
+    }, 80);
+  }
+
+  function closeAvail() {
+    if (!availDialog || availDialog.hidden) return;
+    availDialog.classList.remove('is-open');
+    document.documentElement.classList.remove('has-avail');
+    availHideTimer = window.setTimeout(function () {
+      availDialog.hidden = true;
+      availHideTimer = null;
+    }, availReduceMotion ? 0 : 240);
+    if (availOpener && availOpener.focus) {
+      availOpener.focus({ preventScroll: true });
+      availOpener = null;
+    }
+  }
+
+  if (availDialog) {
+    Array.prototype.slice
+      .call(document.querySelectorAll('[data-avail]'))
+      .forEach(function (trigger) {
+        trigger.addEventListener('click', function (event) {
+          event.preventDefault();
+          openAvail();
+        });
+      });
+
+    if (availClose) availClose.addEventListener('click', closeAvail);
+
+    availDialog.addEventListener('click', function (event) {
+      if (event.target.hasAttribute('data-avail-close')) closeAvail();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (availDialog.hidden) return;
+
+      if (event.key === 'Escape') {
+        closeAvail();
+        return;
+      }
+
+      if (event.key === 'Tab' && availPanel) {
+        var focusables = Array.prototype.slice
+          .call(availPanel.querySelectorAll('a[href], button, input, textarea, [tabindex]:not([tabindex="-1"])'))
+          .filter(function (el) {
+            return !el.disabled && el.offsetParent !== null;
+          });
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    if (availGuestMinus) availGuestMinus.addEventListener('click', function () {
+      updateAvailGuests(availGuests - 1);
+    });
+    if (availGuestPlus) availGuestPlus.addEventListener('click', function () {
+      updateAvailGuests(availGuests + 1);
+    });
+
+    if (availCheckin) {
+      availCheckin.addEventListener('change', function () {
+        var start = parseDate(availCheckin.value);
+        if (!start) return;
+        if (availCheckout) {
+          availCheckout.min = toISODate(addDays(start, 1));
+          var end = parseDate(availCheckout.value);
+          if (!end || end <= start) {
+            availCheckout.value = toISODate(addDays(start, 2));
+          }
+        }
+        updateAvail();
+      });
+    }
+
+    if (availCheckout) {
+      availCheckout.addEventListener('change', function () {
+        var start = parseDate(availCheckin ? availCheckin.value : '');
+        var end = parseDate(availCheckout.value);
+        if (start && end && end <= start) {
+          availCheckout.value = toISODate(addDays(start, 1));
+        }
+        updateAvail();
+      });
+    }
+
+    if (availFull) {
+      availFull.addEventListener('click', function () {
+        closeAvail();
+        var booking = document.getElementById('booking');
+        if (!booking) return;
+        window.setTimeout(function () {
+          booking.scrollIntoView({
+            behavior: availReduceMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+          if (checkin) checkin.focus({ preventScroll: true });
+        }, availReduceMotion ? 0 : 180);
+      });
+    }
+
+    updateAvail();
+  }
 
   /* ------------------------------------------------------------
      Small niceties
