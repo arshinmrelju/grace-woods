@@ -965,20 +965,47 @@ html.has-js .reveal.is-visible {
 }
 
 .hero-eyebrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 22px;
-  padding: 7px 13px;
-  border: 1px solid rgba(255, 250, 240, 0.22);
-  border-radius: 999px;
-  background: rgba(255, 250, 240, 0.08);
-  color: rgba(255, 250, 240, 0.86);
+  padding: 0 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(255, 250, 240, 0.2);
+  border-radius: 0;
+  background: none;
+  color: rgba(255, 250, 240, 0.72);
   font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* A short marigold rule, like a printed guidebook dateline. */
+.hero-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--marigold);
+  flex: none;
+}
+
+.hero-altitude::before {
+  content: "·";
+  margin-right: 10px;
+  color: rgba(255, 250, 240, 0.34);
+}
+
+.hero-coords::before {
+  content: "·";
+  margin-right: 10px;
+  color: rgba(255, 250, 240, 0.34);
+}
+
+.hero-coords {
+  color: rgba(255, 250, 240, 0.5);
 }
 
 .status-dot {
@@ -1019,12 +1046,7 @@ html.has-js .reveal.is-visible {
   font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.05;
-}
-
-.hero-title em {
-  color: var(--marigold);
-  font-style: italic;
-  font-weight: 400;
+  text-wrap: balance;
 }
 
 .hero-lead {
@@ -1062,10 +1084,27 @@ html.has-js .reveal.is-visible {
 }
 
 .hero-note {
-  margin-top: 12px;
-  color: rgba(243, 239, 230, 0.62);
-  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  margin-top: 16px;
+  color: rgba(243, 239, 230, 0.6);
+  font-size: 11.5px;
   line-height: 1.4;
+}
+
+.hero-note > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-note svg {
+  width: 12px;
+  height: 12px;
+  color: var(--marigold);
+  flex: none;
 }
 
 .hero-actions {
@@ -1101,23 +1140,6 @@ html.has-js.is-splash-done .hero-enter {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-html.has-js.is-splash-done .hero-title.hero-enter {
-  animation: heroTitleReveal 1s var(--ease) calc(var(--d, 0) * 75ms + 100ms) both;
-}
-
-@keyframes heroTitleReveal {
-  from {
-    opacity: 0;
-    transform: translateY(22px);
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -2738,11 +2760,6 @@ html.has-js.is-splash-done .hero-title.hero-enter {
     line-height: 1.06;
   }
 
-  .hero-title em {
-    display: block;
-    margin-top: 2px;
-  }
-
   .hero-lead {
     margin-top: 14px;
     color: var(--ink-secondary);
@@ -2774,9 +2791,14 @@ html.has-js.is-splash-done .hero-title.hero-enter {
   }
 
   .hero-note {
-    margin-top: 10px;
+    margin-top: 12px;
     color: var(--ink-muted);
-    font-size: 12px;
+    font-size: 11px;
+    gap: 4px 14px;
+  }
+
+  .hero-note svg {
+    color: var(--accent);
   }
 
   .hero-actions {

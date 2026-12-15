@@ -31,7 +31,9 @@
 
   if (splash) {
     var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+    var isPhone = window.matchMedia && window.matchMedia('(max-width: 680px)').matches;
+    if (prefersReduced || isPhone) {
+      // Phones go straight to the villa: no intro to sit through.
       dismissSplash();
     } else {
       splashTimer = setTimeout(dismissSplash, 1250);
@@ -154,6 +156,7 @@
           slide.classList.toggle('is-active', i === active);
         });
       });
+      syncScenes();
     }
 
     function stop() {
@@ -170,20 +173,99 @@
       }, 5600);
     }
 
-    if (prefersReducedMotion) return;
+    /* Scene rail (desktop) and dots (phone) share one index. */
+    var sceneButtons = Array.prototype.slice.call(
+      document.querySelectorAll('.hero-scenes [data-scene]')
+    );
+    var dotButtons = Array.prototype.slice.call(
+      document.querySelectorAll('.hero-dots [data-scene]')
+    );
 
-    /* Load only this device's frames eagerly; the other pair stays deferred. */
-    var activeGroup = mobileQuery.matches ? 'mobile' : 'desktop';
-    if (groups[activeGroup]) {
-      groups[activeGroup].forEach(function (slide) {
-        slide.loading = 'eager';
+    function activeLength() {
+      var name = mobileQuery.matches ? 'mobile' : 'desktop';
+      return groups[name] ? groups[name].length : 1;
+    }
+
+    function syncScenes() {
+      var length = activeLength();
+      var active = ((current % length) + length) % length;
+
+      [sceneButtons, dotButtons].forEach(function (set) {
+        set.forEach(function (button, i) {
+          var on = i === active && i < length;
+          button.classList.toggle('is-active', on);
+          button.setAttribute('aria-pressed', on ? 'true' : 'false');
+          if (button.classList.contains('hero-dot')) {
+            button.setAttribute('aria-label', 'Photo ' + (i + 1) + ' of ' + length);
+          }
+        });
       });
     }
+
+    function selectScene(index) {
+      paint(index);
+      if (!prefersReducedMotion) {
+        stop();
+        start();
+      }
+    }
+
+    Array.prototype.forEach.call(sceneButtons.concat(dotButtons), function (button) {
+      button.addEventListener('click', function () {
+        var index = parseInt(button.getAttribute('data-scene'), 10);
+        if (!isNaN(index)) selectScene(index);
+      });
+    });
+
+    /* Swipe the hero photo sideways on touch screens. */
+    if (hero) {
+      var swipeFrom = null;
+
+      hero.addEventListener(
+        'touchstart',
+        function (event) {
+          var touch = event.touches[0];
+          if (!touch) return;
+          swipeFrom = { x: touch.clientX, y: touch.clientY };
+        },
+        { passive: true }
+      );
+
+      hero.addEventListener(
+        'touchend',
+        function (event) {
+          var touch = event.changedTouches[0];
+          if (!swipeFrom || !touch) {
+            swipeFrom = null;
+            return;
+          }
+          var dx = touch.clientX - swipeFrom.x;
+          var dy = touch.clientY - swipeFrom.y;
+          swipeFrom = null;
+          if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+          selectScene(current + (dx < 0 ? 1 : -1));
+        },
+        { passive: true }
+      );
+
+      hero.addEventListener(
+        'touchcancel',
+        function () {
+          swipeFrom = null;
+        },
+        { passive: true }
+      );
+    }
+
+    syncScenes();
+
+    if (prefersReducedMotion) return;
 
     if (hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(
         function (entries) {
           heroInView = entries[0].isIntersecting;
+          hero.classList.toggle('is-slides-paused', !heroInView);
           if (heroInView) start();
           else stop();
         },
@@ -194,18 +276,17 @@
     }
 
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) stop();
-      else start();
+      if (document.hidden) {
+        hero.classList.add('is-slides-paused');
+        stop();
+      } else {
+        hero.classList.remove('is-slides-paused');
+        start();
+      }
     });
 
     if (mobileQuery.addEventListener) {
       mobileQuery.addEventListener('change', function (event) {
-        var name = event.matches ? 'mobile' : 'desktop';
-        if (groups[name]) {
-          groups[name].forEach(function (slide) {
-            slide.loading = 'eager';
-          });
-        }
         paint(current);
         stop();
         start();
@@ -353,13 +434,8 @@
       alt: 'The family living hall with a wooden bench, TV and window grille at Grace Wood',
       tagline: 'Wooden bench seating, a TV, and light from the veranda',
       description:
-        'The heart of the house: a hall with a solid wooden bench, a TV, a ceiling fan and the ornate window grille that opens to the veranda. Cool and shaded through the day, and easy to settle into after a long drive.',
+        'The heart of the house: wooden bench seating, a TV, a ceiling fan, and the window grille opening to the veranda.',
       specs: ['Bench seating', 'TV', 'Ceiling fan', 'Opens to the veranda'],
-      highlights: [
-        'Wooden bench and easy seating for the whole group',
-        'TV and ceiling fan in the hall',
-        'Opens straight onto the shaded veranda',
-      ],
     },
     master: {
       index: '02',
@@ -370,13 +446,8 @@
       alt: 'Master bedroom with a wooden double bed, green accent wall and wood-finished ceiling',
       tagline: 'A wooden double bed under a warm wood-finished ceiling',
       description:
-        'The main bedroom has a green accent wall, a wooden double bed, fresh white linen, a wardrobe and a study desk. Wooden louvre windows keep the air moving, and the room stays quiet at the back of the house.',
+        'A green accent wall, a wooden double bed, a wardrobe and a study desk, with louvre windows for airflow.',
       specs: ['Double bed', 'Wardrobe', 'Study desk', 'Wall fan'],
-      highlights: [
-        'Fresh linen, blankets and towels provided',
-        'Wardrobe and study desk in the room',
-        'Wooden louvre windows for natural airflow',
-      ],
     },
     guest: {
       index: '03',
@@ -387,13 +458,8 @@
       alt: 'A guest bedroom with a blue accent wall and a wooden double bed',
       tagline: 'A blue room and a lavender room, each with a double bed',
       description:
-        'The two guest bedrooms sit off the hall, one with a blue accent wall and one in soft lavender. Each has a wooden double bed, wardrobe, study desk and wall fan, and they share the second bathroom.',
+        'Two rooms off the hall — one blue, one lavender — each with a double bed, wardrobe and desk.',
       specs: ['2 double beds', 'Wardrobes', 'Study desks', 'Shared bath'],
-      highlights: [
-        'Two separate bedrooms, each with a double bed',
-        'Wardrobe and desk space in both rooms',
-        'Shared bathroom a few steps away',
-      ],
     },
     kitchen: {
       index: '04',
@@ -404,13 +470,8 @@
       alt: 'The blue modular kitchen with a work counter and sink at Grace Wood',
       tagline: 'Cook for yourself, or ask the local cook to prepare Kerala meals',
       description:
-        'A blue modular kitchen with a long work counter, sink, cabinets and a separate cooking counter sits beside the dining space. Make morning coffee at your own pace, or request fresh Kerala meals from the local cook.',
+        'A blue modular kitchen with work counter, sink, cabinets and a separate cooking counter beside the dining space.',
       specs: ['Modular kitchen', 'Work counter', 'Cabinets', 'Cook on request'],
-      highlights: [
-        'Counter, sink and cabinets ready to use',
-        'Separate cooking counter at the rear',
-        'Traditional Kerala meals on request',
-      ],
     },
     bath: {
       index: '05',
@@ -421,13 +482,8 @@
       alt: 'A tiled bathroom with a wash basin, WC and shower area at Grace Wood',
       tagline: 'Two clean, tiled bathrooms for the house',
       description:
-        'Two tiled bathrooms serve the three bedrooms — one attached to the master, one shared by the guest rooms. Each has a wash basin, WC, running water and fresh towels for your stay.',
+        'Two tiled bathrooms: one attached to the master, one shared by the guest rooms.',
       specs: ['2 bathrooms', 'Wash basin', 'WC', 'Running water'],
-      highlights: [
-        'One bathroom attached to the master bedroom',
-        'A second bathroom for the guest rooms',
-        'Fresh towels provided for every guest',
-      ],
     },
     courtyard: {
       index: '06',
@@ -438,13 +494,8 @@
       alt: 'The paved courtyard, drive and coconut palms at Grace Wood Service Villa',
       tagline: 'A gated paved courtyard with covered parking and palms',
       description:
-        'The house sits inside a walled, gated compound with a paved courtyard, planted beds and coconut palms. There is a covered car port for your vehicle and warm compound lighting after dark.',
+        'A walled, gated compound with a paved courtyard and covered parking under the palms.',
       specs: ['Paved courtyard', 'Covered parking', 'Gated compound', 'Outdoor lighting'],
-      highlights: [
-        'Park your car inside the compound, under cover',
-        'Gated entrance with lighting at night',
-        'Palms and planted beds around the courtyard',
-      ],
     },
   };
 
@@ -456,7 +507,6 @@
   var spaceName = document.getElementById('space-name');
   var spaceDescription = document.getElementById('space-description');
   var spaceSpecs = document.getElementById('space-specs');
-  var spaceHighlights = document.getElementById('space-highlights');
   var spaceTabs = Array.prototype.slice.call(document.querySelectorAll('.space-tab'));
   var currentSpaceId = 'hall';
   var spaceTimer = null;
@@ -466,15 +516,6 @@
     var preload = new Image();
     preload.src = SPACES[key].image;
   });
-
-  function checkIcon() {
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('aria-hidden', 'true');
-    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#i-check');
-    svg.appendChild(use);
-    return svg;
-  }
 
   function renderSpaceContent(space) {
     if (spaceImage) {
@@ -488,18 +529,6 @@
     if (spaceName) spaceName.textContent = space.name;
     if (spaceDescription) spaceDescription.textContent = space.description;
     if (spaceSpecs) spaceSpecs.textContent = space.specs.join(' · ');
-
-    if (spaceHighlights) {
-      spaceHighlights.innerHTML = '';
-      space.highlights.forEach(function (highlight) {
-        var item = document.createElement('li');
-        item.appendChild(checkIcon());
-        var text = document.createElement('span');
-        text.textContent = highlight;
-        item.appendChild(text);
-        spaceHighlights.appendChild(item);
-      });
-    }
   }
 
   function setSpace(id) {

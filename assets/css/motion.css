@@ -1,0 +1,719 @@
+/* ============================================================
+   Grace Wood — motion layer
+   Loaded after styles.css and theme.css.
+   Everything here is transform/opacity/clip-path based, and
+   every effect yields to prefers-reduced-motion.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. Hero entrance — tablets and desktop only.
+   Phones keep the hero at rest: the photograph is the page.
+   ------------------------------------------------------------ */
+@media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
+  html.has-js.is-splash-done .hero-backdrop {
+    animation: heroStageIn 1050ms var(--ease) 120ms both;
+  }
+
+  html.has-js.is-splash-done .hero-photo-badge {
+    animation: heroBadgeIn 600ms var(--ease) 820ms both;
+  }
+
+  html.has-js.is-splash-done .hero-eyebrow::before {
+    animation: ruleDraw 720ms var(--ease) 420ms both;
+  }
+
+  html.has-js.is-splash-done .fact-item {
+    animation: heroRise 620ms var(--ease) both;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(1) {
+    animation-delay: 600ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(2) {
+    animation-delay: 670ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(3) {
+    animation-delay: 740ms;
+  }
+
+  html.has-js.is-splash-done .fact-item:nth-child(4) {
+    animation-delay: 810ms;
+  }
+}
+
+@keyframes heroStageIn {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.955;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes heroBadgeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ruleDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* The split hero's tilted photo panel settles into its final angle. */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  html.has-js.is-splash-done .hero-backdrop {
+    animation-name: heroPanelIn;
+  }
+
+  html.has-js.is-splash-done .hero-bg-desktop.is-active {
+    animation: heroImageDrift 22s ease-in-out 2s infinite alternate;
+  }
+}
+
+@keyframes heroPanelIn {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.955;
+    rotate: -0.8deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes heroImageDrift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.045;
+  }
+}
+
+/* ------------------------------------------------------------
+   1b. Hero depth — the photo behaves like a card held in the hand
+   The panel leans toward the pointer; the photograph, price tag
+   and glare sit on separate planes. Desktop pointers only, so the
+   phone hero stays exactly as it was.
+   ------------------------------------------------------------ */
+.hero-glare {
+  display: none;
+}
+
+@media (min-width: 961px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hero {
+    --tilt-x: 0;
+    --tilt-y: 0;
+    --gx: 72%;
+    --gy: 22%;
+  }
+
+  .hero-backdrop {
+    transform:
+      perspective(1500px)
+      rotate(-1.4deg)
+      rotateX(calc(var(--tilt-y) * 3.2deg))
+      rotateY(calc(var(--tilt-x) * -4.4deg));
+    transform-origin: 64% 46%;
+    transition:
+      transform 620ms var(--ease),
+      box-shadow 620ms var(--ease);
+    box-shadow:
+      0 52px 100px rgba(4, 42, 39, 0.5),
+      0 18px 40px rgba(4, 42, 39, 0.28);
+  }
+
+  .hero.is-tilting .hero-backdrop {
+    transition-duration: 130ms, 240ms;
+  }
+
+  /* Give the photo bleed room so it can drift inside the frame. */
+  .hero-bg-desktop {
+    inset: -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 40px);
+    transform: translate3d(
+      calc(var(--tilt-x) * -11px),
+      calc(var(--tilt-y) * -9px),
+      0
+    );
+    transition: transform 620ms var(--ease);
+  }
+
+  .hero.is-tilting .hero-bg-desktop {
+    transition-duration: 160ms;
+  }
+
+  /* The marigold tag floats slightly in front of the photograph. */
+  .hero-photo-badge {
+    translate:
+      calc(var(--tilt-x) * 9px)
+      calc(var(--tilt-y) * 7px);
+    transition: translate 620ms var(--ease);
+  }
+
+  .hero.is-tilting .hero-photo-badge {
+    transition-duration: 170ms;
+  }
+
+  .hero-glare {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: radial-gradient(
+      42% 48% at var(--gx) var(--gy),
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.08) 42%,
+      transparent 70%
+    );
+    opacity: 0;
+    mix-blend-mode: screen;
+    transition: opacity 560ms var(--ease);
+    pointer-events: none;
+  }
+
+  .hero.is-tilting .hero-glare {
+    opacity: 0.9;
+  }
+}
+
+/* ------------------------------------------------------------
+   1c. Hero variety — a scene index on the photo, dots on phones
+   Both are driven by main.js's rotating hero photography.
+   ------------------------------------------------------------ */
+html:not(.has-js) .hero-scenes,
+html:not(.has-js) .hero-dots {
+  display: none;
+}
+
+.hero-dots {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  gap: 2px;
+}
+
+@media (max-width: 680px) {
+  .hero-dots {
+    display: flex;
+  }
+}
+
+.hero-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hero-dot::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 250, 240, 0.58);
+  box-shadow: 0 1px 4px rgba(4, 42, 39, 0.4);
+  transition:
+    width 320ms var(--ease),
+    background-color 320ms var(--ease);
+}
+
+.hero-dot.is-active::before {
+  width: 16px;
+  background: var(--marigold);
+}
+
+.hero-dot:focus-visible {
+  outline: 1px solid var(--marigold);
+  outline-offset: -2px;
+}
+
+.hero-scenes {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .hero-dots {
+    display: none;
+  }
+
+  .hero-scenes {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 64px 24px 20px 130px;
+    background: linear-gradient(
+      to top,
+      rgba(4, 42, 39, 0.68) 0%,
+      rgba(4, 42, 39, 0.24) 54%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .hero-scene {
+    position: relative;
+    padding: 13px 0 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 250, 240, 0.58);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 300ms var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero-scene::before,
+  .hero-scene::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+  }
+
+  .hero-scene::before {
+    background: rgba(255, 250, 240, 0.22);
+  }
+
+  .hero-scene::after {
+    background: var(--marigold);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .hero-scene.is-active {
+    color: rgba(255, 250, 240, 0.96);
+  }
+
+  /* Fills over the same 5.6s the rotation timer uses. */
+  .hero-scene.is-active::after {
+    animation: sceneLine 5600ms linear both;
+  }
+
+  .hero.is-slides-paused .hero-scene.is-active::after {
+    animation-play-state: paused;
+  }
+
+  .hero-scene:hover {
+    color: #fffaf0;
+  }
+
+  .hero-scene:focus-visible {
+    outline: 1px solid var(--marigold);
+    outline-offset: 4px;
+  }
+}
+
+@keyframes sceneLine {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ------------------------------------------------------------
+   2. Scroll reveal — direction variants + mask wipes
+   ------------------------------------------------------------ */
+html.has-js .reveal[data-reveal="left"] {
+  transform: translate3d(-34px, 0, 0);
+}
+
+html.has-js .reveal[data-reveal="right"] {
+  transform: translate3d(34px, 0, 0);
+}
+
+html.has-js .reveal[data-reveal="down"] {
+  transform: translate3d(0, -26px, 0);
+}
+
+html.has-js .reveal[data-reveal="scale"] {
+  transform: scale(0.94);
+}
+
+html.has-js .reveal[data-reveal].is-visible {
+  transform: none;
+}
+
+/* A figure or photo wipes open from the top edge. */
+html.has-js .reveal-mask {
+  -webkit-clip-path: inset(0 0 100% 0);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    -webkit-clip-path 1000ms var(--ease) var(--delay, 0ms),
+    clip-path 1000ms var(--ease) var(--delay, 0ms);
+}
+
+html.has-js .reveal.is-visible .reveal-mask,
+html.has-js .reveal-mask.is-visible {
+  -webkit-clip-path: inset(0 0 0 0);
+  clip-path: inset(0 0 0 0);
+}
+
+/* Gallery captions arrive just after their photograph. */
+html.has-js .gallery-item .gallery-caption {
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 460ms var(--ease),
+    translate 520ms var(--ease);
+}
+
+html.has-js .gallery-item.is-visible .gallery-caption {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--delay, 0ms) + 180ms);
+}
+
+/* ------------------------------------------------------------
+   3. Parallax — photo drift inside its frame
+   ------------------------------------------------------------ */
+@media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
+  img[data-parallax] {
+    transform: translate3d(0, var(--parallax, 0px), 0) scale(1.09);
+    will-change: transform;
+  }
+
+  /* The photograph can grow past its frame; keep captions in front. */
+  .location-frame figcaption,
+  .space-photo-caption {
+    position: relative;
+    z-index: 1;
+  }
+
+  .villa-media img,
+  .estate-media img,
+  .location-frame img {
+    transition: scale 650ms var(--ease);
+  }
+
+  .villa-media:hover img,
+  .estate-media:hover img,
+  .location-frame:hover img {
+    scale: 1.035;
+  }
+}
+
+/* ------------------------------------------------------------
+   4. Header, navigation and menu choreography
+   ------------------------------------------------------------ */
+.site-header {
+  translate: 0 0;
+  transition:
+    background-color var(--dur-base) var(--ease),
+    color var(--dur-base) var(--ease),
+    border-color var(--dur-base) var(--ease),
+    translate 420ms var(--ease);
+}
+
+.site-header.is-tucked {
+  translate: 0 -104%;
+}
+
+.primary-nav a {
+  position: relative;
+}
+
+.primary-nav a::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.72;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 360ms var(--ease);
+}
+
+.primary-nav a:hover::after,
+.primary-nav a:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (max-width: 960px) {
+  .mobile-menu-links a,
+  .mobile-menu-foot {
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 380ms var(--ease),
+      translate 460ms var(--ease);
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a,
+  .mobile-menu.is-open .mobile-menu-foot {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(1) {
+    transition-delay: 70ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(2) {
+    transition-delay: 115ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(3) {
+    transition-delay: 160ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(4) {
+    transition-delay: 205ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(5) {
+    transition-delay: 250ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-links a:nth-child(6) {
+    transition-delay: 295ms;
+  }
+
+  .mobile-menu.is-open .mobile-menu-foot {
+    transition-delay: 330ms;
+  }
+}
+
+/* ------------------------------------------------------------
+   5. Micro-interactions
+   ------------------------------------------------------------ */
+/* A soft marigold light follows the pointer across cards. */
+.has-spot {
+  position: relative;
+}
+
+.has-spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 184, 61, 0.15),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+  pointer-events: none;
+}
+
+.has-spot:hover::before,
+.has-spot:focus-within::before {
+  opacity: 1;
+}
+
+.has-spot > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (min-width: 681px) {
+  .step-card,
+  .rate-card {
+    transition:
+      translate 380ms var(--ease),
+      box-shadow 380ms var(--ease),
+      border-color 380ms var(--ease);
+  }
+
+  .step-card:hover,
+  .rate-card:hover {
+    translate: 0 -4px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .amenity-icon {
+    transition: transform 380ms var(--ease);
+  }
+
+  .amenity-cell:hover .amenity-icon {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+
+  .attraction {
+    transition: background-color 280ms var(--ease);
+  }
+
+  .attraction:hover {
+    background: rgba(245, 184, 61, 0.09);
+  }
+
+  .attraction-time {
+    transition: transform 320ms var(--ease);
+  }
+
+  .attraction:hover .attraction-time {
+    transform: translateX(-4px);
+  }
+}
+
+/* Step chips pop once their card lands. */
+html.has-js .step-card.is-visible .step-num {
+  animation: chipPop 620ms var(--ease) 160ms both;
+}
+
+@keyframes chipPop {
+  0% {
+    opacity: 0;
+    scale: 0.55;
+  }
+  62% {
+    opacity: 1;
+    scale: 1.08;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* A quiet sheen across the filled calls to action. */
+.btn--primary,
+.btn--ivory {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn--primary::before,
+.btn--ivory::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -55%;
+  width: 42%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 680ms var(--ease);
+  pointer-events: none;
+}
+
+.btn--primary:hover::before,
+.btn--ivory:hover::before,
+.btn--primary:focus-visible::before,
+.btn--ivory:focus-visible::before {
+  left: 118%;
+}
+
+/* Lightbox photographs settle in. */
+.lightbox.is-open .lightbox-figure img {
+  animation: lightboxIn 460ms var(--ease) both;
+}
+
+@keyframes lightboxIn {
+  from {
+    opacity: 0;
+    scale: 0.965;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* Number counters */
+[data-count] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   6. Reduced motion — undo the moving pieces
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .site-header.is-tucked {
+    translate: 0 0;
+  }
+
+  html.has-js .reveal[data-reveal] {
+    transform: none;
+  }
+
+  html.has-js .reveal-mask {
+    -webkit-clip-path: none;
+    clip-path: none;
+  }
+
+  html.has-js .gallery-item .gallery-caption {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .hero-scene.is-active::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+
+  .hero-dot::before {
+    transition: none;
+  }
+
+  .mobile-menu-links a,
+  .mobile-menu-foot {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  img[data-parallax] {
+    transform: none;
+  }
+}
