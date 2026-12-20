@@ -76,14 +76,26 @@
   }
 }
 
-/* The split hero's tilted photo panel settles into its final angle. */
+/* The split hero's tilted photo panel settles into its final angle, then
+   breathes gently while it is on screen. */
 @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
   html.has-js.is-intro-done .hero-backdrop {
-    animation-name: heroPanelIn;
+    animation:
+      heroPanelIn 1050ms var(--ease) 120ms both,
+      heroPanelBreath 13s ease-in-out 1800ms infinite alternate;
   }
+}
 
-  html.has-js.is-intro-done .hero-bg-desktop.is-active {
-    animation: heroImageDrift 22s ease-in-out 2s infinite alternate;
+@keyframes heroPanelBreath {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+  to {
+    translate: 0 -7px;
+    rotate: 0.45deg;
+    scale: 1.006;
   }
 }
 
@@ -102,12 +114,157 @@
   }
 }
 
-@keyframes heroImageDrift {
+/* ------------------------------------------------------------
+   1a. Hero scenes — a slow cinematic pan and zoom per photograph
+   Each scene gets its own path so successive slides never move
+   the same way. The transforms stay inside the photo bleed, so
+   the frame always stays full.
+   ------------------------------------------------------------ */
+
+.hero-slide {
+  --kb-from: 1.04;
+  --kb-to: 1.1;
+  --kb-x0: 0%;
+  --kb-y0: 0%;
+  --kb-x1: 0%;
+  --kb-y1: 0%;
+  transform-origin: 50% 50%;
+}
+
+/* The villa: ease in toward the house with a slight rise. */
+.hero-slide--villa,
+.hero-slide--villa-front {
+  --kb-from: 1.035;
+  --kb-to: 1.095;
+  --kb-x0: 0%;
+  --kb-y0: 1.3%;
+  --kb-x1: 0.5%;
+  --kb-y1: -1.2%;
+  transform-origin: 52% 62%;
+}
+
+/* The front and dusk facade: begin close and slowly pull back. */
+.hero-slide--front,
+.hero-slide--facade {
+  --kb-from: 1.1;
+  --kb-to: 1.04;
+  --kb-x0: -1.1%;
+  --kb-y0: -0.4%;
+  --kb-x1: 0.4%;
+  --kb-y1: 0.5%;
+  transform-origin: 46% 48%;
+}
+
+/* The veranda and kitchen: a lateral glide across the room. */
+.hero-slide--veranda,
+.hero-slide--kitchen {
+  --kb-from: 1.06;
+  --kb-to: 1.105;
+  --kb-x0: 1.25%;
+  --kb-y0: 0.6%;
+  --kb-x1: -1.25%;
+  --kb-y1: -0.7%;
+  transform-origin: 50% 55%;
+}
+
+/* The sign: a short pull back while drifting across the board. */
+.hero-slide--sign {
+  --kb-from: 1.085;
+  --kb-to: 1.04;
+  --kb-x0: 1.2%;
+  --kb-y0: 0.8%;
+  --kb-x1: -0.9%;
+  --kb-y1: -0.3%;
+  transform-origin: 58% 50%;
+}
+
+@keyframes heroKenBurns {
   from {
-    scale: 1;
+    translate: var(--kb-x0) var(--kb-y0);
+    scale: var(--kb-from);
   }
   to {
-    scale: 1.045;
+    translate: var(--kb-x1) var(--kb-y1);
+    scale: var(--kb-to);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-js.is-intro-done .hero-slide.is-active {
+    animation: heroKenBurns 7400ms cubic-bezier(0.25, 0.12, 0.3, 1) both;
+  }
+
+  /* Outgoing scene dips first, incoming scene settles in after: a soft
+     dissolve with no muddy double exposure or blank frame. */
+  .hero-bg-desktop {
+    transition: opacity 520ms ease-in;
+  }
+
+  .hero-bg-desktop.is-active {
+    transition: opacity 960ms var(--ease) 180ms;
+  }
+
+  .hero-bg-mobile {
+    transition: opacity 480ms ease-in;
+  }
+
+  .hero-bg-mobile.is-active {
+    transition: opacity 760ms var(--ease) 140ms;
+  }
+}
+
+/* A slow sheen of light crosses the photograph now and then. */
+.hero-backdrop::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: 0;
+  z-index: 2;
+  width: 58%;
+  background: linear-gradient(
+    100deg,
+    rgba(255, 252, 243, 0) 0%,
+    rgba(255, 252, 243, 0.1) 32%,
+    rgba(255, 252, 243, 0.3) 50%,
+    rgba(255, 252, 243, 0.1) 68%,
+    rgba(255, 252, 243, 0) 100%
+  );
+  opacity: 0;
+  transform: translate3d(-170%, 0, 0) skewX(-14deg);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-js.is-intro-done .hero-backdrop::before {
+    animation: heroSheen 10.5s cubic-bezier(0.35, 0, 0.2, 1) 2200ms infinite;
+  }
+
+  /* Everything rests while the hero is off screen or the tab is hidden. */
+  html.has-js .hero.is-slides-paused .hero-backdrop,
+  html.has-js .hero.is-slides-paused .hero-backdrop::before,
+  html.has-js .hero.is-slides-paused .hero-slide.is-active {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes heroSheen {
+  0% {
+    transform: translate3d(-170%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+  5% {
+    opacity: 0.9;
+  }
+  36% {
+    transform: translate3d(300%, 0, 0) skewX(-14deg);
+    opacity: 0.9;
+  }
+  42%,
+  100% {
+    transform: translate3d(300%, 0, 0) skewX(-14deg);
+    opacity: 0;
   }
 }
 
@@ -133,19 +290,29 @@
     transform:
       perspective(1500px)
       rotate(-1.4deg)
-      rotateX(calc(var(--tilt-y) * 3.2deg))
-      rotateY(calc(var(--tilt-x) * -4.4deg));
+      rotateX(calc(var(--tilt-y) * 3.8deg))
+      rotateY(calc(var(--tilt-x) * -5.2deg));
     transform-origin: 64% 46%;
     transition:
       transform 620ms var(--ease),
+      opacity 520ms ease-in,
       box-shadow 620ms var(--ease);
     box-shadow:
       0 52px 100px rgba(4, 42, 39, 0.5),
       0 18px 40px rgba(4, 42, 39, 0.28);
   }
 
+  .hero-bg-desktop.is-active {
+    transition:
+      transform 620ms var(--ease),
+      opacity 960ms var(--ease) 180ms;
+  }
+
   .hero.is-tilting .hero-backdrop {
-    transition-duration: 130ms, 240ms;
+    transition:
+      transform 130ms var(--ease),
+      opacity 520ms ease-in,
+      box-shadow 240ms var(--ease);
   }
 
   /* Give the photo bleed room so it can drift inside the frame. */
@@ -154,22 +321,29 @@
     width: calc(100% + 40px);
     height: calc(100% + 40px);
     transform: translate3d(
-      calc(var(--tilt-x) * -11px),
-      calc(var(--tilt-y) * -9px),
+      calc(var(--tilt-x) * -16px),
+      calc(var(--tilt-y) * -12px),
       0
     );
-    transition: transform 620ms var(--ease);
   }
 
   .hero.is-tilting .hero-bg-desktop {
-    transition-duration: 160ms;
+    transition:
+      transform 160ms var(--ease),
+      opacity 520ms ease-in;
+  }
+
+  .hero.is-tilting .hero-bg-desktop.is-active {
+    transition:
+      transform 160ms var(--ease),
+      opacity 960ms var(--ease) 180ms;
   }
 
   /* The marigold tag floats slightly in front of the photograph. */
   .hero-photo-badge {
     translate:
-      calc(var(--tilt-x) * 9px)
-      calc(var(--tilt-y) * 7px);
+      calc(var(--tilt-x) * 12px)
+      calc(var(--tilt-y) * 9px);
     transition: translate 620ms var(--ease);
   }
 
