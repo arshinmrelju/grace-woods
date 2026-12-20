@@ -582,12 +582,14 @@
 }
 
 .field input,
+.field select,
 .field textarea,
 .stepper {
   background: var(--bg-elevated);
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   border-color: var(--teal);
 }
@@ -617,11 +619,11 @@
   }
 
   .rate-cards {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
   }
 
   .rate-card--feature {
-    grid-column: 1 / -1;
     transform: none;
   }
 
@@ -1103,6 +1105,10 @@ html.has-avail {
   gap: 10px;
   color: var(--ink-secondary);
   font-size: 13px;
+}
+
+.avail-summary-row + .avail-summary-row {
+  margin-top: 6px;
 }
 
 .avail-summary-row strong {

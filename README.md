@@ -31,8 +31,9 @@ firebase.json           Firebase Hosting configuration
 
 - **Phone / WhatsApp** — search for `919495318491` and `+91 94953 18491` in
   `index.html` and `assets/js/main.js`.
-- **Rates** — `BASE_RATE`, `BASE_GUESTS` and `EXTRA_GUEST_RATE` at the top of
-  `assets/js/main.js`, plus the rate copy in the booking section of `index.html`.
+- **Rates** — the `PACKAGES` object (`Family Package`, `Full Property Booking`
+  and `Day Package`) near the top of `assets/js/main.js`, plus the rate copy in
+  the booking section of `index.html`.
 - **Spaces** — the `SPACES` object in `assets/js/main.js` (and the matching tabs
   in `index.html`).
 - **Photos** — the gallery buttons in `index.html` use `data-src`, `data-title`,
@@ -43,8 +44,9 @@ firebase.json           Firebase Hosting configuration
 The form works without a backend:
 
 1. It validates the dates, guests, name and phone.
-2. It calculates the estimated total (₹12,000/night for up to 8 guests, plus
-   ₹1,000/night per extra guest).
+2. It calculates the estimated total from the chosen package: Family Package
+   ₹2,500 (3 members), Full Property Booking ₹5,000 (up to 10 members), or Day
+   Package ₹2,500 (up to 30 members).
 3. It creates a reference and keeps the enquiry in `localStorage`.
 4. It prepares the same details as a WhatsApp message to the host.
 

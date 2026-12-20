@@ -287,8 +287,8 @@
           fetchpriority="low"
         />
         <span class="hero-photo-badge" aria-hidden="true">
-          <strong>₹12,000</strong>
-          <span>per night · entire villa</span>
+          <strong>₹2,500</strong>
+          <span>onwards · family &amp; day packages</span>
         </span>
         <div class="hero-scenes" role="group" aria-label="Choose a hero photograph">
           <button class="hero-scene is-active" type="button" data-scene="0" aria-pressed="true">
@@ -365,7 +365,7 @@
           </div>
           <div class="fact-item">
             <dt>Group size</dt>
-            <dd>Up to 15 guests</dd>
+            <dd>Up to 30 members</dd>
           </div>
         </dl>
       </div>
@@ -394,7 +394,7 @@
           <li class="step-card reveal" style="--delay: 0ms">
             <span class="step-num">01</span>
             <h3>Send your dates</h3>
-            <p>Check-in, check-out and group size. Takes a minute.</p>
+            <p>Package, check-in, check-out and group size. Takes a minute.</p>
           </li>
           <li class="step-card reveal" style="--delay: 80ms">
             <span class="step-num">02</span>
@@ -899,27 +899,27 @@
       <div class="container">
         <header class="section-head section-head--center booking-head" data-stagger="80">
           <p class="eyebrow">07 · Rates &amp; booking</p>
-          <h2 class="section-title">One villa, one rate, no surprises</h2>
+          <h2 class="section-title">One villa, three packages, no surprises</h2>
           <p class="section-lead">
-            The whole house, yours for the night.
+            Family visits, the full property, or a day with up to 30 members.
           </p>
         </header>
 
         <div class="rate-cards" data-stagger="90">
+          <article class="rate-card">
+            <span class="rate-card-label">Family Package</span>
+            <p class="rate-card-price"><strong data-count="2500" data-prefix="₹">₹2,500</strong><span>package</span></p>
+            <p class="rate-card-note">3 members</p>
+          </article>
           <article class="rate-card rate-card--feature">
-            <span class="rate-card-label">Entire villa</span>
-            <p class="rate-card-price"><strong data-count="12000" data-prefix="₹">₹12,000</strong><span>per night</span></p>
-            <p class="rate-card-note">Up to 8 guests · 3 bedrooms · 2 baths</p>
+            <span class="rate-card-label">Full Property Booking</span>
+            <p class="rate-card-price"><strong data-count="5000" data-prefix="₹">₹5,000</strong><span>package</span></p>
+            <p class="rate-card-note">Maximum 10 members</p>
           </article>
           <article class="rate-card">
-            <span class="rate-card-label">Extra guest</span>
-            <p class="rate-card-price"><strong data-count="1000" data-prefix="₹">₹1,000</strong><span>per night</span></p>
-            <p class="rate-card-note">Up to 15 guests in total</p>
-          </article>
-          <article class="rate-card">
-            <span class="rate-card-label">Kerala meals</span>
-            <p class="rate-card-price"><strong>On request</strong></p>
-            <p class="rate-card-note">Breakfast, lunch and dinner cooked at the villa</p>
+            <span class="rate-card-label">Day Package</span>
+            <p class="rate-card-price"><strong data-count="2500" data-prefix="₹">₹2,500</strong><span>package</span></p>
+            <p class="rate-card-note">Maximum 30 members</p>
           </article>
         </div>
 
@@ -927,7 +927,7 @@
           <div class="booking-copy reveal" data-reveal="left">
             <h3 class="booking-subtitle">What is included</h3>
             <ul class="booking-list" data-stagger="60">
-              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Entire villa: 3 bedrooms, hall and kitchen</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>3 bedrooms, hall and kitchen</span></li>
               <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Courtyard and covered parking</span></li>
               <li><svg aria-hidden="true"><use href="#i-check" /></svg><span>Kerala meals on request</span></li>
             </ul>
@@ -955,6 +955,15 @@
 
           <form id="booking-form" novalidate>
             <div class="form-grid" data-stagger="55">
+              <div class="field field--full">
+                <label for="package">Package</label>
+                <select id="package" name="package">
+                  <option value="family">Family Package · 3 members · ₹2,500</option>
+                  <option value="full" selected>Full Property Booking · up to 10 members · ₹5,000</option>
+                  <option value="day">Day Package · up to 30 members · ₹2,500</option>
+                </select>
+              </div>
+
               <div class="field">
                 <label for="checkin">Check in</label>
                 <input id="checkin" name="checkin" type="date" required />
@@ -965,14 +974,14 @@
               </div>
 
               <div class="field">
-                <label>Guests</label>
+                <label>Members</label>
                 <div class="stepper">
-                  <span class="stepper-value" id="guest-value">8 guests</span>
+                  <span class="stepper-value" id="guest-value">8 members</span>
                   <div class="stepper-controls">
-                    <button type="button" id="guest-minus" aria-label="One fewer guest">
+                    <button type="button" id="guest-minus" aria-label="One fewer member">
                       <svg aria-hidden="true"><use href="#i-minus" /></svg>
                     </button>
-                    <button type="button" id="guest-plus" aria-label="One more guest">
+                    <button type="button" id="guest-plus" aria-label="One more member" aria-controls="guest-value">
                       <svg aria-hidden="true"><use href="#i-plus" /></svg>
                     </button>
                   </div>
@@ -997,16 +1006,16 @@
 
             <div class="booking-summary">
               <div class="summary-row">
-                <span id="sum-nights">3 nights</span>
-                <strong id="sum-rate">₹12,000 / night</strong>
+                <span id="sum-package">Full Property Booking</span>
+                <strong id="sum-rate">₹5,000</strong>
               </div>
-              <div class="summary-row" id="sum-extra-row" hidden>
-                <span>Extra guests</span>
-                <strong id="sum-extra">₹0</strong>
+              <div class="summary-row">
+                <span id="sum-nights">3 nights</span>
+                <strong id="sum-guests">8 members</strong>
               </div>
               <div class="summary-total">
                 <span>Estimated total</span>
-                <strong id="sum-total">₹36,000</strong>
+                <strong id="sum-total">₹5,000</strong>
               </div>
             </div>
 
@@ -1079,7 +1088,7 @@
           <div class="footer-col">
             <h4>Good to know</h4>
             <p>Check-in 1:00 pm · Check-out 11:00 am</p>
-            <p>Entire villa · up to 15 guests</p>
+            <p>Packages for up to 30 members</p>
             <p>Near Pulpally Town, Wayanad 673579</p>
           </div>
         </div>
@@ -1151,10 +1160,18 @@
 
       <h2 class="avail-title" id="avail-title">Check availability</h2>
       <p class="avail-lead">
-        Pick your dates and send them to the host. Nothing is charged here.
+        Pick your package and dates, then send them to the host. Nothing is charged here.
       </p>
 
       <div class="avail-grid" data-stagger="50">
+        <div class="field field--full">
+          <label for="avail-package">Package</label>
+          <select id="avail-package" name="avail-package">
+            <option value="family">Family Package · 3 members · ₹2,500</option>
+            <option value="full" selected>Full Property Booking · up to 10 members · ₹5,000</option>
+            <option value="day">Day Package · up to 30 members · ₹2,500</option>
+          </select>
+        </div>
         <div class="field">
           <label for="avail-checkin">Check in</label>
           <input id="avail-checkin" name="avail-checkin" type="date" />
@@ -1164,14 +1181,14 @@
           <input id="avail-checkout" name="avail-checkout" type="date" />
         </div>
         <div class="field field--full">
-          <label>Guests</label>
+          <label>Members</label>
           <div class="stepper">
-            <span class="stepper-value" id="avail-guest-value">8 guests</span>
+            <span class="stepper-value" id="avail-guest-value">8 members</span>
             <div class="stepper-controls">
-              <button type="button" id="avail-guest-minus" aria-label="One fewer guest">
+              <button type="button" id="avail-guest-minus" aria-label="One fewer member">
                 <svg aria-hidden="true"><use href="#i-minus" /></svg>
               </button>
-              <button type="button" id="avail-guest-plus" aria-label="One more guest">
+              <button type="button" id="avail-guest-plus" aria-label="One more member" aria-controls="avail-guest-value">
                 <svg aria-hidden="true"><use href="#i-plus" /></svg>
               </button>
             </div>
@@ -1181,12 +1198,16 @@
 
       <div class="avail-summary">
         <div class="avail-summary-row">
-          <span id="avail-nights">2 nights</span>
-          <strong id="avail-rate">₹12,000 / night</strong>
+          <span id="avail-package-name">Full Property Booking</span>
+          <strong id="avail-rate">₹5,000</strong>
+        </div>
+        <div class="avail-summary-row">
+          <span id="avail-nights">3 nights</span>
+          <strong id="avail-guests">8 members</strong>
         </div>
         <div class="avail-summary-total">
-          <span>Estimated villa rent</span>
-          <strong id="avail-total">₹24,000</strong>
+          <span>Estimated package total</span>
+          <strong id="avail-total">₹5,000</strong>
         </div>
       </div>
 
@@ -1201,7 +1222,7 @@
       </div>
 
       <p class="avail-note">
-        The host confirms availability and the exact rate for your dates.
+        The host confirms availability and the final package details for your dates.
       </p>
     </div>
   </div>

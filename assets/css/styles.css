@@ -2477,6 +2477,7 @@ html.has-js.is-intro-done .hero-enter {
 }
 
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   min-height: 44px;
@@ -2492,17 +2493,24 @@ html.has-js.is-intro-done .hero-enter {
     background-color var(--dur-fast) var(--ease);
 }
 
+.field select {
+  padding-right: 34px;
+  cursor: pointer;
+}
+
 .field textarea {
   min-height: 76px;
   resize: vertical;
 }
 
 .field input:hover,
+.field select:hover,
 .field textarea:hover {
   border-color: var(--ink-muted);
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus {
   outline: none;
   border-color: var(--ink);
@@ -2550,6 +2558,15 @@ html.has-js.is-intro-done .hero-enter {
 
 .stepper-controls button:hover {
   background: var(--bg-recessed);
+}
+
+.stepper-controls button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.stepper-controls button:disabled:hover {
+  background: var(--bg-elevated);
 }
 
 .stepper-controls button:active {

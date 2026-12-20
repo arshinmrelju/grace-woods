@@ -142,15 +142,31 @@
   }
 
   var WHATSAPP_NUMBER = '919495318491';
-  var BASE_RATE = 12000;
-  var BASE_GUESTS = 8;
-  var EXTRA_GUEST_RATE = 1000;
-  var MAX_GUESTS = 15;
+
+  var PACKAGES = {
+    family: { name: 'Family Package', price: 2500, maxMembers: 3 },
+    full: { name: 'Full Property Booking', price: 5000, maxMembers: 10 },
+    day: { name: 'Day Package', price: 2500, maxMembers: 30 },
+  };
+  var DEFAULT_PACKAGE = 'full';
+  var DEFAULT_MEMBERS = 8;
 
   var money = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
   function formatINR(value) {
     return '₹' + money.format(Math.max(0, Math.round(value)));
+  }
+
+  function packageFor(key) {
+    return PACKAGES[key] || PACKAGES[DEFAULT_PACKAGE];
+  }
+
+  function memberLabel(n) {
+    return n + (n === 1 ? ' member' : ' members');
+  }
+
+  function nightLabel(n) {
+    return n + (n === 1 ? ' night' : ' nights');
   }
 
   function toISODate(date) {
@@ -834,6 +850,7 @@
      ------------------------------------------------------------ */
 
   var form = document.getElementById('booking-form');
+  var packageSelect = document.getElementById('package');
   var checkin = document.getElementById('checkin');
   var checkout = document.getElementById('checkout');
   var guestValue = document.getElementById('guest-value');
@@ -842,10 +859,10 @@
   var nameInput = document.getElementById('name');
   var phoneInput = document.getElementById('phone');
   var notesInput = document.getElementById('notes');
+  var sumPackage = document.getElementById('sum-package');
   var sumNights = document.getElementById('sum-nights');
   var sumRate = document.getElementById('sum-rate');
-  var sumExtraRow = document.getElementById('sum-extra-row');
-  var sumExtra = document.getElementById('sum-extra');
+  var sumGuests = document.getElementById('sum-guests');
   var sumTotal = document.getElementById('sum-total');
   var formError = document.getElementById('form-error');
   var formErrorText = document.getElementById('form-error-text');
@@ -856,7 +873,17 @@
   var confirmationRef = document.getElementById('confirmation-ref');
   var confirmationWhatsApp = document.getElementById('confirmation-whatsapp');
   var confirmationReset = document.getElementById('confirmation-reset');
-  var guests = BASE_GUESTS;
+  var activePackageKey = DEFAULT_PACKAGE;
+  var members = DEFAULT_MEMBERS;
+
+  if (packageSelect) {
+    if (!PACKAGES[packageSelect.value]) packageSelect.value = DEFAULT_PACKAGE;
+    activePackageKey = packageSelect.value;
+  }
+
+  function activePackage() {
+    return packageFor(activePackageKey);
+  }
 
   if (checkin && checkout) {
     var today = new Date();
@@ -866,41 +893,40 @@
     checkout.value = toISODate(addDays(today, 5));
   }
 
-  function currentRate() {
-    return BASE_RATE + Math.max(0, guests - BASE_GUESTS) * EXTRA_GUEST_RATE;
-  }
-
   function currentNights() {
     return nightsBetween(checkin ? checkin.value : '', checkout ? checkout.value : '');
   }
 
   function updateSummary() {
+    var pkg = activePackage();
     var nights = currentNights();
-    var rate = currentRate();
-    var extraGuests = Math.max(0, guests - BASE_GUESTS);
-    var total = nights * rate;
 
+    if (sumPackage) sumPackage.textContent = pkg.name;
+    if (sumRate) sumRate.textContent = formatINR(pkg.price);
     if (sumNights) {
-      sumNights.textContent = nights > 0 ? nights + (nights === 1 ? ' night' : ' nights') : 'Select your dates';
+      sumNights.textContent = nights > 0 ? nightLabel(nights) : 'Select your dates';
     }
-    if (sumRate) sumRate.textContent = formatINR(rate) + ' / night';
-
-    if (sumExtraRow) sumExtraRow.hidden = extraGuests === 0;
-    if (sumExtra) sumExtra.textContent = formatINR(extraGuests * EXTRA_GUEST_RATE * nights);
-
-    if (sumTotal) sumTotal.textContent = formatINR(total);
+    if (sumGuests) sumGuests.textContent = memberLabel(members);
+    if (sumTotal) sumTotal.textContent = formatINR(pkg.price);
   }
 
   function updateGuests(next) {
-    guests = Math.min(MAX_GUESTS, Math.max(1, next));
-    if (guestValue) {
-      guestValue.textContent = guests + (guests === 1 ? ' guest' : ' guests');
-    }
+    var pkg = activePackage();
+    members = Math.min(pkg.maxMembers, Math.max(1, next));
+    if (guestValue) guestValue.textContent = memberLabel(members);
+    if (guestMinus) guestMinus.disabled = members <= 1;
+    if (guestPlus) guestPlus.disabled = members >= pkg.maxMembers;
     updateSummary();
   }
 
-  if (guestMinus) guestMinus.addEventListener('click', function () { updateGuests(guests - 1); });
-  if (guestPlus) guestPlus.addEventListener('click', function () { updateGuests(guests + 1); });
+  if (packageSelect) {
+    packageSelect.addEventListener('change', function () {
+      activePackageKey = PACKAGES[packageSelect.value] ? packageSelect.value : DEFAULT_PACKAGE;
+      updateGuests(members);
+    });
+  }
+  if (guestMinus) guestMinus.addEventListener('click', function () { updateGuests(members - 1); });
+  if (guestPlus) guestPlus.addEventListener('click', function () { updateGuests(members + 1); });
 
   if (checkin) {
     checkin.addEventListener('change', function () {
@@ -962,15 +988,16 @@
 
   function buildMessage(enquiry) {
     var lines = [
-      'Hello Grace Wood Service Villa, I would like to request a stay.',
+      'Hello Grace Wood Service Villa, I would like to request a booking.',
       '',
       'Name: ' + enquiry.name,
       'Phone: ' + enquiry.phone,
+      'Package: ' + enquiry.packageName + ' (' + formatINR(enquiry.packagePrice) + ')',
       'Check-in: ' + prettyDate(enquiry.checkin),
       'Check-out: ' + prettyDate(enquiry.checkout),
-      'Guests: ' + enquiry.guests,
+      'Members: ' + enquiry.members,
       'Nights: ' + enquiry.nights,
-      'Estimated villa rent: ' + formatINR(enquiry.total),
+      'Estimated total: ' + formatINR(enquiry.total),
     ];
     if (enquiry.notes) lines.push('Notes: ' + enquiry.notes);
     lines.push('', 'Could you please confirm availability?');
@@ -982,16 +1009,19 @@
   }
 
   function collectEnquiry() {
+    var pkg = activePackage();
     var nights = currentNights();
     return {
       name: nameInput ? nameInput.value.trim() : '',
       phone: phoneInput ? phoneInput.value.trim() : '',
       checkin: checkin ? checkin.value : '',
       checkout: checkout ? checkout.value : '',
-      guests: guests,
+      packageKey: activePackageKey,
+      packageName: pkg.name,
+      packagePrice: pkg.price,
+      members: members,
       nights: nights,
-      rate: currentRate(),
-      total: nights * currentRate(),
+      total: pkg.price,
       notes: notesInput ? notesInput.value.trim() : '',
     };
   }
@@ -1027,10 +1057,9 @@
 
       if (confirmationCopy) {
         confirmationCopy.textContent =
-          'Thank you, ' + enquiry.name + '. Your request for ' + enquiry.nights +
-          (enquiry.nights === 1 ? ' night' : ' nights') + ' from ' + prettyDate(enquiry.checkin) +
-          ' to ' + prettyDate(enquiry.checkout) + ' for ' + enquiry.guests +
-          ' guests is ready. Send it to the host on WhatsApp and we will confirm availability.';
+          'Thank you, ' + enquiry.name + '. Your ' + enquiry.packageName + ' request for ' +
+          memberLabel(enquiry.members) + ' from ' + prettyDate(enquiry.checkin) +
+          ' to ' + prettyDate(enquiry.checkout) + ' is ready. Send it to the host on WhatsApp and we will confirm availability.';
       }
       if (confirmationRef) confirmationRef.textContent = 'Reference: ' + ref;
       if (confirmationWhatsApp) {
@@ -1052,21 +1081,21 @@
       if (form) {
         form.hidden = false;
         form.reset();
-        guests = BASE_GUESTS;
-        updateGuests(guests);
+        activePackageKey = DEFAULT_PACKAGE;
+        if (packageSelect) packageSelect.value = DEFAULT_PACKAGE;
         var today = new Date();
         if (checkin) checkin.value = toISODate(addDays(today, 2));
         if (checkout) {
           checkout.min = toISODate(addDays(today, 3));
           checkout.value = toISODate(addDays(today, 5));
         }
-        updateSummary();
+        updateGuests(DEFAULT_MEMBERS);
         if (nameInput) nameInput.focus();
       }
     });
   }
 
-  updateGuests(guests);
+  updateGuests(DEFAULT_MEMBERS);
 
   /* ------------------------------------------------------------
      Availability dialog
@@ -1079,19 +1108,32 @@
   var availClose = document.getElementById('avail-close');
   var availFull = document.getElementById('avail-full');
   var availWa = document.getElementById('avail-wa');
+  var availPackageSelect = document.getElementById('avail-package');
+  var availPackageName = document.getElementById('avail-package-name');
   var availCheckin = document.getElementById('avail-checkin');
   var availCheckout = document.getElementById('avail-checkout');
   var availGuestValue = document.getElementById('avail-guest-value');
   var availGuestMinus = document.getElementById('avail-guest-minus');
   var availGuestPlus = document.getElementById('avail-guest-plus');
   var availNights = document.getElementById('avail-nights');
+  var availGuestsEl = document.getElementById('avail-guests');
   var availRate = document.getElementById('avail-rate');
   var availTotal = document.getElementById('avail-total');
   var availReduceMotion = window.matchMedia &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var availGuests = BASE_GUESTS;
+  var availPackageKey = DEFAULT_PACKAGE;
+  var availGuests = DEFAULT_MEMBERS;
   var availOpener = null;
   var availHideTimer = null;
+
+  if (availPackageSelect) {
+    if (!PACKAGES[availPackageSelect.value]) availPackageSelect.value = DEFAULT_PACKAGE;
+    availPackageKey = availPackageSelect.value;
+  }
+
+  function availPackage() {
+    return packageFor(availPackageKey);
+  }
 
   if (availCheckin && availCheckout) {
     var availToday = new Date();
@@ -1101,10 +1143,6 @@
     availCheckout.value = toISODate(addDays(availToday, 5));
   }
 
-  function availRateValue() {
-    return BASE_RATE + Math.max(0, availGuests - BASE_GUESTS) * EXTRA_GUEST_RATE;
-  }
-
   function availNightsValue() {
     return nightsBetween(
       availCheckin ? availCheckin.value : '',
@@ -1112,36 +1150,36 @@
     );
   }
 
-  function availGuestLabel() {
-    return availGuests + (availGuests === 1 ? ' guest' : ' guests');
-  }
-
   function availMessage(nights) {
+    var pkg = availPackage();
     return [
       'Hello Grace Wood Service Villa, I would like to check availability.',
       '',
+      'Package: ' + pkg.name + ' (' + formatINR(pkg.price) + ')',
       'Check-in: ' + prettyDate(availCheckin ? availCheckin.value : ''),
       'Check-out: ' + prettyDate(availCheckout ? availCheckout.value : ''),
-      'Guests: ' + availGuests,
+      'Members: ' + availGuests,
       'Nights: ' + nights,
-      'Estimated villa rent: ' + formatINR(nights * availRateValue()),
+      'Estimated total: ' + formatINR(pkg.price),
       '',
       'Could you please confirm availability?',
     ].join('\n');
   }
 
   function updateAvail() {
+    var pkg = availPackage();
     var nights = availNightsValue();
-    var rate = availRateValue();
 
-    if (availGuestValue) availGuestValue.textContent = availGuestLabel();
+    if (availGuestValue) availGuestValue.textContent = memberLabel(availGuests);
+    if (availGuestMinus) availGuestMinus.disabled = availGuests <= 1;
+    if (availGuestPlus) availGuestPlus.disabled = availGuests >= pkg.maxMembers;
+    if (availPackageName) availPackageName.textContent = pkg.name;
+    if (availRate) availRate.textContent = formatINR(pkg.price);
     if (availNights) {
-      availNights.textContent = nights > 0
-        ? nights + (nights === 1 ? ' night' : ' nights')
-        : 'Select your dates';
+      availNights.textContent = nights > 0 ? nightLabel(nights) : 'Select your dates';
     }
-    if (availRate) availRate.textContent = formatINR(rate) + ' / night';
-    if (availTotal) availTotal.textContent = nights > 0 ? formatINR(nights * rate) : '—';
+    if (availGuestsEl) availGuestsEl.textContent = memberLabel(availGuests);
+    if (availTotal) availTotal.textContent = formatINR(pkg.price);
     if (availWa) {
       availWa.href = nights > 0
         ? whatsappLink(availMessage(nights))
@@ -1151,7 +1189,7 @@
   }
 
   function updateAvailGuests(next) {
-    availGuests = Math.min(MAX_GUESTS, Math.max(1, next));
+    availGuests = Math.min(availPackage().maxMembers, Math.max(1, next));
     updateAvail();
   }
 
@@ -1215,7 +1253,7 @@
 
       if (event.key === 'Tab' && availPanel) {
         var focusables = Array.prototype.slice
-          .call(availPanel.querySelectorAll('a[href], button, input, textarea, [tabindex]:not([tabindex="-1"])'))
+          .call(availPanel.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
           .filter(function (el) {
             return !el.disabled && el.offsetParent !== null;
           });
@@ -1232,6 +1270,12 @@
       }
     });
 
+    if (availPackageSelect) {
+      availPackageSelect.addEventListener('change', function () {
+        availPackageKey = PACKAGES[availPackageSelect.value] ? availPackageSelect.value : DEFAULT_PACKAGE;
+        updateAvailGuests(availGuests);
+      });
+    }
     if (availGuestMinus) availGuestMinus.addEventListener('click', function () {
       updateAvailGuests(availGuests - 1);
     });
@@ -1267,6 +1311,11 @@
 
     if (availFull) {
       availFull.addEventListener('click', function () {
+        if (packageSelect) {
+          activePackageKey = availPackageKey;
+          packageSelect.value = availPackageKey;
+        }
+        updateGuests(availGuests);
         closeAvail();
         var booking = document.getElementById('booking');
         if (!booking) return;
