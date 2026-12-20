@@ -596,42 +596,99 @@ ol {
 .mist-hint {
   position: absolute;
   right: 0;
-  bottom: clamp(22px, 5svh, 44px);
+  bottom: clamp(24px, 5svh, 46px);
   left: 0;
   z-index: 7;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  color: rgba(255, 250, 240, 0.68);
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  justify-content: center;
+  padding: 0 20px;
   opacity: var(--mist-hint);
+  pointer-events: none;
 }
 
-.mist-hint-label,
-.mist-hint-line {
-  animation: mistHintIn 800ms var(--ease) 900ms both;
+.mist-hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 20px 9px 14px;
+  border: 1px solid rgba(255, 250, 240, 0.22);
+  border-radius: 999px;
+  background: rgba(6, 46, 43, 0.32);
+  box-shadow:
+    0 12px 32px rgba(3, 30, 28, 0.24),
+    inset 0 1px 0 rgba(255, 250, 240, 0.14);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  backdrop-filter: blur(12px) saturate(1.15);
+  color: rgba(255, 250, 240, 0.88);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1;
+  text-transform: uppercase;
+  animation:
+    mistHintIn 800ms var(--ease) 900ms both,
+    mistHintFloat 3.6s ease-in-out 1800ms infinite alternate;
+  will-change: transform;
 }
 
-.mist-hint-line {
+.mist-hint-label {
+  display: block;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgba(3, 30, 28, 0.35);
+}
+
+/* A small scroll glyph: a marigold wheel running down a rounded mouse. */
+.mist-hint-cue {
+  --hint-wheel: 8px;
   position: relative;
   display: block;
-  width: 1px;
-  height: 42px;
-  overflow: hidden;
-  background: rgba(255, 250, 240, 0.22);
+  flex: none;
+  width: 15px;
+  height: 23px;
+  border: 1.5px solid rgba(255, 250, 240, 0.6);
+  border-radius: 999px;
 }
 
-.mist-hint-line::after {
-  content: "";
+.mist-hint-wheel {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0), rgba(255, 250, 240, 0.9));
-  transform-origin: 50% 0;
-  animation: mistHintLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) 1.6s infinite;
+  top: 4px;
+  left: 50%;
+  width: 2.5px;
+  height: 5px;
+  margin-left: -1.25px;
+  border-radius: 999px;
+  background: var(--marigold);
+  box-shadow: 0 0 6px rgba(245, 184, 61, 0.7);
+  animation: mistHintWheel 2.2s cubic-bezier(0.65, 0, 0.35, 1) 1.5s infinite;
+}
+
+@keyframes mistHintFloat {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+
+@keyframes mistHintWheel {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+    translate: 0 var(--hint-wheel);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    translate: 0 var(--hint-wheel);
+  }
 }
 
 @keyframes mistLogoIn {
@@ -668,7 +725,7 @@ ol {
 @keyframes mistHintIn {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -682,24 +739,6 @@ ol {
   }
   to {
     transform: translate3d(2.5%, -2%, 0) scale(1.05);
-  }
-}
-
-@keyframes mistHintLine {
-  0% {
-    opacity: 0;
-    transform: scaleY(0);
-  }
-  25% {
-    opacity: 1;
-  }
-  70% {
-    opacity: 1;
-    transform: scaleY(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scaleY(1);
   }
 }
 
@@ -809,13 +848,28 @@ html.has-js .mist-intro {
   }
 
   .mist-hint {
-    bottom: 20px;
-    font-size: 9px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: 0 16px;
+  }
+
+  .mist-hint-pill {
+    gap: 10px;
+    padding: 8px 16px 8px 12px;
+    font-size: 9.5px;
     letter-spacing: 0.16em;
   }
 
-  .mist-hint-line {
-    height: 32px;
+  .mist-hint-cue {
+    --hint-wheel: 6px;
+    width: 13px;
+    height: 20px;
+  }
+
+  .mist-hint-wheel {
+    top: 3px;
+    width: 2px;
+    height: 4px;
+    margin-left: -1px;
   }
 }
 
@@ -3788,9 +3842,18 @@ html.has-js.is-intro-done .hero-enter {
     pointer-events: auto;
   }
 
-  .mist-cloud,
-  .mist-hint-line::after {
+  .mist-cloud {
     animation: none;
+  }
+
+  .mist-hint-pill {
+    animation: none;
+  }
+
+  .mist-hint-wheel {
+    animation: none;
+    opacity: 1;
+    translate: 0 3px;
   }
 
   html.has-js .reveal {
