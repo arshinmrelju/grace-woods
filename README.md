@@ -29,7 +29,7 @@ firebase.json           Firebase Hosting configuration
 
 ## Editing the basics
 
-- **Phone / WhatsApp** — search for `919847012345` and `+91 98470 12345` in
+- **Phone / WhatsApp** — search for `919495318491` and `+91 94953 18491` in
   `index.html` and `assets/js/main.js`.
 - **Rates** — `BASE_RATE`, `BASE_GUESTS` and `EXTRA_GUEST_RATE` at the top of
   `assets/js/main.js`, plus the rate copy in the booking section of `index.html`.

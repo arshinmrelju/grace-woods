@@ -141,7 +141,7 @@
     markIntroDone();
   }
 
-  var WHATSAPP_NUMBER = '919847012345';
+  var WHATSAPP_NUMBER = '919495318491';
   var BASE_RATE = 12000;
   var BASE_GUESTS = 8;
   var EXTRA_GUEST_RATE = 1000;
