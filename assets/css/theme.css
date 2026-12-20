@@ -345,6 +345,7 @@
 
 .space-tab.is-active {
   background: var(--marigold-soft);
+  border-color: rgba(197, 139, 26, 0.35);
 }
 
 .space-tab.is-active::before {

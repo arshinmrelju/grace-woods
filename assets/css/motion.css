@@ -879,7 +879,119 @@ html.has-js .step-card.is-visible .step-num {
 }
 
 /* ------------------------------------------------------------
-   6. Reduced motion — undo the moving pieces
+   6. Spaces — each room opens like a door pulled by hand
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Pulling a row on desktop; a springy chip press on phones. */
+  .space-tab.is-pulling {
+    animation: spaceTabPull 420ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+
+  .space-photo.is-opening img {
+    animation: spacePhotoIn 900ms var(--ease) both;
+  }
+
+  .space-photo.is-opening .space-photo-caption > span {
+    animation: spaceCaptionIn 480ms var(--ease) 300ms both;
+  }
+
+  .space-detail.is-opening > * {
+    animation: spaceCopyIn 520ms var(--ease) both;
+  }
+
+  .space-detail.is-opening > *:nth-child(1) {
+    animation-delay: 170ms;
+  }
+
+  .space-detail.is-opening > *:nth-child(2) {
+    animation-delay: 230ms;
+  }
+
+  .space-detail.is-opening > *:nth-child(3) {
+    animation-delay: 285ms;
+  }
+
+  .space-detail.is-opening > *:nth-child(4) {
+    animation-delay: 345ms;
+  }
+}
+
+@keyframes spaceTabPull {
+  0% {
+    translate: 0 0;
+  }
+  35% {
+    translate: 10px 0;
+  }
+  70% {
+    translate: 4px 0;
+  }
+  100% {
+    translate: 6px 0;
+  }
+}
+
+@keyframes spaceChipPress {
+  0% {
+    translate: 0 0;
+    scale: 1;
+  }
+  35% {
+    translate: 0 1px;
+    scale: 0.94;
+  }
+  70% {
+    translate: 0 -2px;
+    scale: 1.02;
+  }
+  100% {
+    translate: 0 -1px;
+    scale: 1;
+  }
+}
+
+@keyframes spacePhotoIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes spaceCaptionIn {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes spaceCopyIn {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 680px) and (prefers-reduced-motion: no-preference) {
+  .space-tab.is-pulling {
+    animation-name: spaceChipPress;
+    animation-duration: 360ms;
+  }
+}
+
+/* ------------------------------------------------------------
+   7. Reduced motion — undo the moving pieces
    ------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
   .site-header.is-tucked {
@@ -916,6 +1028,24 @@ html.has-js .step-card.is-visible .step-num {
   }
 
   img[data-parallax] {
+    transform: none;
+  }
+
+  .package-trigger,
+  .package-trigger-knob,
+  .package-trigger-knob svg,
+  .package-option,
+  .package-option-mark,
+  .package-popup {
+    transition: none;
+  }
+
+  .package-trigger:active {
+    transform: none;
+  }
+
+  .package-popup,
+  .package-popup[data-placement="top"] {
     transform: none;
   }
 }

@@ -320,6 +320,387 @@
     return n + (n === 1 ? ' night' : ' nights');
   }
 
+  /* ------------------------------------------------------------
+     Package picker
+     Upgrades each package <select> into a tactile card and a custom
+     listbox while keeping the native select as the value holder.
+     ------------------------------------------------------------ */
+
+  function packageCapacity(pkg) {
+    return pkg.maxMembers === 3 ? '3 members' : 'Up to ' + pkg.maxMembers + ' members';
+  }
+
+  function initPackagePicker(select) {
+    if (!select || select._packagePicker) return select ? select._packagePicker : null;
+
+    var field = select.closest ? select.closest('.field') : select.parentNode;
+    if (!field) return null;
+    var label = field.querySelector('label');
+    var labelText = label ? label.textContent.trim() : 'Package';
+
+    var picker = document.createElement('div');
+    picker.className = 'package-picker';
+
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'package-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    var triggerText = document.createElement('span');
+    triggerText.className = 'package-trigger-text';
+    var triggerName = document.createElement('span');
+    triggerName.className = 'package-trigger-name';
+    var triggerMeta = document.createElement('span');
+    triggerMeta.className = 'package-trigger-meta';
+    var triggerCapacity = document.createElement('span');
+    var triggerDot = document.createElement('span');
+    triggerDot.textContent = '·';
+    triggerDot.setAttribute('aria-hidden', 'true');
+    var triggerPrice = document.createElement('span');
+    triggerPrice.className = 'package-trigger-price';
+    var triggerPriceSuffix = document.createElement('span');
+    triggerPriceSuffix.className = 'package-trigger-price-suffix';
+    triggerPriceSuffix.textContent = ' package';
+    triggerMeta.appendChild(triggerCapacity);
+    triggerMeta.appendChild(triggerDot);
+    triggerMeta.appendChild(triggerPrice);
+    triggerText.appendChild(triggerName);
+    triggerText.appendChild(triggerMeta);
+
+    var knob = document.createElement('span');
+    knob.className = 'package-trigger-knob';
+    knob.setAttribute('aria-hidden', 'true');
+    knob.innerHTML = '<svg><use href="#i-chevron-down" /></svg>';
+    trigger.appendChild(triggerText);
+    trigger.appendChild(knob);
+
+    var popup = document.createElement('div');
+    popup.className = 'package-popup';
+    popup.setAttribute('aria-hidden', 'true');
+    var popupTitle = document.createElement('p');
+    popupTitle.className = 'package-popup-title';
+    popupTitle.textContent = 'Choose a package';
+    popupTitle.setAttribute('aria-hidden', 'true');
+    var list = document.createElement('div');
+    list.className = 'package-list';
+    list.id = (select.id || 'package') + '-package-list';
+    list.setAttribute('role', 'listbox');
+    list.setAttribute('aria-label', labelText);
+    list.setAttribute('tabindex', '-1');
+    trigger.setAttribute('aria-controls', list.id);
+    popup.appendChild(popupTitle);
+    popup.appendChild(list);
+
+    var optionEls = [];
+    Array.prototype.forEach.call(select.options, function (nativeOption, index) {
+      var pkg = packageFor(nativeOption.value);
+      var option = document.createElement('div');
+      option.className = 'package-option';
+      option.id = list.id + '-opt-' + index;
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', 'false');
+      option.setAttribute('data-value', nativeOption.value);
+
+      var mark = document.createElement('span');
+      mark.className = 'package-option-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.innerHTML = '<svg><use href="#i-check" /></svg>';
+
+      var text = document.createElement('span');
+      text.className = 'package-option-text';
+      var name = document.createElement('span');
+      name.className = 'package-option-name';
+      name.textContent = pkg.name;
+      var meta = document.createElement('span');
+      meta.className = 'package-option-meta';
+      meta.textContent = packageCapacity(pkg);
+      text.appendChild(name);
+      text.appendChild(meta);
+
+      var price = document.createElement('span');
+      price.className = 'package-option-price';
+      price.textContent = formatINR(pkg.price);
+
+      option.appendChild(mark);
+      option.appendChild(text);
+      option.appendChild(price);
+      list.appendChild(option);
+      optionEls.push(option);
+    });
+
+    /* Move the native select inside the picker and tuck it away. */
+    select.parentNode.insertBefore(picker, select);
+    picker.appendChild(trigger);
+    picker.appendChild(select);
+    select.classList.add('package-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(popup);
+
+    var isOpen = false;
+    var activeIndex = 0;
+    var repositionFrame = 0;
+    var hideTimer = 0;
+
+    function currentIndex() {
+      for (var i = 0; i < optionEls.length; i += 1) {
+        if (optionEls[i].getAttribute('data-value') === select.value) return i;
+      }
+      return 0;
+    }
+
+    function selectedPackage() {
+      var value = PACKAGES[select.value] ? select.value : DEFAULT_PACKAGE;
+      return packageFor(value);
+    }
+
+    function refresh() {
+      var pkg = selectedPackage();
+      triggerName.textContent = pkg.name;
+      triggerCapacity.textContent = packageCapacity(pkg);
+      triggerPrice.textContent = formatINR(pkg.price);
+      triggerPrice.appendChild(triggerPriceSuffix);
+      trigger.setAttribute(
+        'aria-label',
+        labelText + ': ' + pkg.name + '. ' + packageCapacity(pkg) + '. ' +
+          formatINR(pkg.price) + ' flat package.'
+      );
+      optionEls.forEach(function (option) {
+        var selected = option.getAttribute('data-value') === select.value;
+        option.setAttribute('aria-selected', selected ? 'true' : 'false');
+      });
+      if (isOpen) setActive(currentIndex());
+    }
+
+    function setActive(index) {
+      if (!optionEls.length) return;
+      activeIndex = ((index % optionEls.length) + optionEls.length) % optionEls.length;
+      optionEls.forEach(function (option, i) {
+        option.classList.toggle('is-active', i === activeIndex);
+      });
+      list.setAttribute('aria-activedescendant', optionEls[activeIndex].id);
+    }
+
+    function positionPopup() {
+      if (!isOpen) return;
+      var rect = trigger.getBoundingClientRect();
+      var gutter = 8;
+      var width = Math.min(Math.max(rect.width, 280), window.innerWidth - gutter * 2);
+      popup.style.width = width + 'px';
+      var popupHeight = popup.offsetHeight;
+      var spaceBelow = window.innerHeight - rect.bottom - gutter;
+      var spaceAbove = rect.top - gutter;
+      var openUp = spaceBelow < popupHeight + 8 && spaceAbove > spaceBelow;
+      var top = openUp ? rect.top - popupHeight - 8 : rect.bottom + 8;
+      top = Math.max(gutter, Math.min(top, window.innerHeight - popupHeight - gutter));
+      var left = Math.max(gutter, Math.min(rect.left, window.innerWidth - width - gutter));
+      popup.style.left = Math.round(left) + 'px';
+      popup.style.top = Math.round(top) + 'px';
+      popup.setAttribute('data-placement', openUp ? 'top' : 'bottom');
+    }
+
+    function schedulePosition(event) {
+      if (!isOpen) return;
+      if (event && event.type === 'scroll' && popup.contains(event.target)) return;
+      if (repositionFrame) cancelAnimationFrame(repositionFrame);
+      repositionFrame = requestAnimationFrame(function () {
+        repositionFrame = 0;
+        var rect = trigger.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) {
+          closePopup(false);
+          return;
+        }
+        positionPopup();
+      });
+    }
+
+    function focusAfterTrigger(backwards) {
+      var candidates = Array.prototype.slice.call(
+        document.querySelectorAll(
+          'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter(function (el) {
+        if (el.disabled || el.tabIndex < 0) return false;
+        if (el.closest && el.closest('.package-popup')) return false;
+        if (!el.getClientRects().length) return false;
+        return getComputedStyle(el).visibility !== 'hidden';
+      });
+      var index = candidates.indexOf(trigger);
+      var next = candidates[index + (backwards ? -1 : 1)];
+      if (next) next.focus({ preventScroll: true });
+      else trigger.focus({ preventScroll: true });
+    }
+
+    function choose(index) {
+      var option = optionEls[index];
+      if (!option) return;
+      var value = option.getAttribute('data-value');
+      if (select.value !== value) {
+        select.value = value;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      refresh();
+      closePopup(true);
+    }
+
+    function onDocumentPointerDown(event) {
+      if (picker.contains(event.target) || popup.contains(event.target)) return;
+      closePopup(false);
+      if (document.activeElement === list) trigger.focus({ preventScroll: true });
+    }
+
+    function openPopup() {
+      if (isOpen) return;
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+      }
+      isOpen = true;
+      picker.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      popup.classList.add('is-open');
+      popup.setAttribute('aria-hidden', 'false');
+      setActive(currentIndex());
+      positionPopup();
+      list.focus({ preventScroll: true });
+      if (document.activeElement !== list) {
+        window.setTimeout(function () {
+          if (isOpen && document.activeElement !== list) list.focus({ preventScroll: true });
+        }, 40);
+      }
+      document.addEventListener('pointerdown', onDocumentPointerDown, true);
+      window.addEventListener('resize', schedulePosition);
+      window.addEventListener('scroll', schedulePosition, true);
+    }
+
+    function closePopup(restoreFocus) {
+      if (!isOpen) return;
+      isOpen = false;
+      picker.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      popup.classList.remove('is-open');
+      popup.setAttribute('aria-hidden', 'true');
+      list.removeAttribute('aria-activedescendant');
+      optionEls.forEach(function (option) {
+        option.classList.remove('is-active');
+      });
+      document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+      window.removeEventListener('resize', schedulePosition);
+      window.removeEventListener('scroll', schedulePosition, true);
+      if (repositionFrame) {
+        cancelAnimationFrame(repositionFrame);
+        repositionFrame = 0;
+      }
+      if (restoreFocus) trigger.focus({ preventScroll: true });
+      hideTimer = window.setTimeout(function () {
+        hideTimer = 0;
+        if (!isOpen) {
+          popup.style.left = '';
+          popup.style.top = '';
+        }
+      }, prefersReducedMotion ? 0 : 300);
+    }
+
+    trigger.addEventListener('click', function () {
+      if (isOpen) closePopup(true);
+      else openPopup();
+    });
+
+    trigger.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (isOpen) list.focus({ preventScroll: true });
+        else openPopup();
+      } else if (isOpen && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closePopup(true);
+      }
+    });
+
+    list.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive(activeIndex + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(activeIndex - 1);
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        setActive(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        setActive(optionEls.length - 1);
+      } else if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        choose(activeIndex);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closePopup(true);
+      } else if (event.key === 'Tab') {
+        event.preventDefault();
+        closePopup(false);
+        focusAfterTrigger(event.shiftKey);
+      }
+    });
+
+    list.addEventListener('click', function (event) {
+      var node = event.target;
+      while (node && node !== list && !node.classList.contains('package-option')) {
+        node = node.parentNode;
+      }
+      if (!node || node === list) return;
+      var index = optionEls.indexOf(node);
+      if (index >= 0) choose(index);
+    });
+
+    list.addEventListener('pointermove', function (event) {
+      var node = event.target;
+      while (node && node !== list && !node.classList.contains('package-option')) {
+        node = node.parentNode;
+      }
+      if (!node || node === list) return;
+      var index = optionEls.indexOf(node);
+      if (index >= 0 && index !== activeIndex) setActive(index);
+    });
+
+    select.addEventListener('change', refresh);
+
+    if (label) {
+      label.addEventListener('click', function (event) {
+        event.preventDefault();
+        trigger.focus();
+      });
+    }
+
+    var form = select.closest ? select.closest('form') : null;
+    if (form) {
+      form.addEventListener('reset', function () {
+        window.setTimeout(refresh, 0);
+      });
+    }
+
+    var api = {
+      refresh: refresh,
+      close: function () {
+        closePopup(false);
+      },
+    };
+    select._packagePicker = api;
+    refresh();
+    return api;
+  }
+
+  function refreshPackagePicker(select) {
+    if (select && select._packagePicker) select._packagePicker.refresh();
+  }
+
+  function closePackagePicker(select) {
+    if (select && select._packagePicker) select._packagePicker.close();
+  }
+
   function toISODate(date) {
     var year = date.getFullYear();
     var month = String(date.getMonth() + 1).padStart(2, '0');
@@ -812,8 +1193,12 @@
   var spaceDescription = document.getElementById('space-description');
   var spaceSpecs = document.getElementById('space-specs');
   var spaceTabs = Array.prototype.slice.call(document.querySelectorAll('.space-tab'));
+  var spacePhotoCard = spaceImage ? spaceImage.closest('.space-photo') : null;
   var currentSpaceId = 'hall';
   var spaceTimer = null;
+  var spaceSettleTimer = null;
+  var SPACE_CLOSE_MS = 130;
+  var SPACE_SETTLE_MS = 960;
 
   // Preload space photos so switching is crisp
   Object.keys(SPACES).forEach(function (key) {
@@ -835,6 +1220,10 @@
     if (spaceSpecs) spaceSpecs.textContent = space.specs.join(' · ');
   }
 
+  function spaceReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
   function setSpace(id) {
     var space = SPACES[id];
     if (!space || id === currentSpaceId) return;
@@ -845,23 +1234,70 @@
       tab.classList.toggle('is-active', isActive);
       tab.setAttribute('aria-selected', String(isActive));
       tab.setAttribute('tabindex', isActive ? '0' : '-1');
-      if (isActive && window.innerWidth <= 680) {
-        tab.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      if (isActive) {
+        /* A quick pull on the row/chip, as if it were opened by hand. */
+        tab.classList.remove('is-pulling');
+        void tab.offsetWidth;
+        tab.classList.add('is-pulling');
+        clearTimeout(tab._pullTimer);
+        tab._pullTimer = setTimeout(function () {
+          tab.classList.remove('is-pulling');
+        }, 520);
+        if (window.innerWidth <= 680) {
+          tab.scrollIntoView({
+            behavior: spaceReducedMotion() ? 'auto' : 'smooth',
+            inline: 'center',
+            block: 'nearest',
+          });
+        }
+      } else {
+        clearTimeout(tab._pullTimer);
+        tab.classList.remove('is-pulling');
       }
     });
 
     if (spaceTimer) clearTimeout(spaceTimer);
+    if (spaceSettleTimer) clearTimeout(spaceSettleTimer);
 
-    if (spaceImage) spaceImage.classList.add('is-switching');
-    if (spaceDetail) spaceDetail.classList.add('is-switching');
+    if (spaceReducedMotion()) {
+      if (spacePhotoCard) {
+        spacePhotoCard.classList.remove('is-switching', 'is-opening');
+      }
+      if (spaceDetail) {
+        spaceDetail.classList.remove('is-switching', 'is-opening');
+      }
+      renderSpaceContent(space);
+      return;
+    }
+
+    /* Phase 1: the current room dips back as its door closes.
+       Phase 2: the new room's door swings open and the copy rises in. */
+    if (spacePhotoCard) {
+      spacePhotoCard.classList.remove('is-opening');
+      spacePhotoCard.classList.add('is-switching');
+    }
+    if (spaceDetail) {
+      spaceDetail.classList.remove('is-opening');
+      spaceDetail.classList.add('is-switching');
+    }
 
     spaceTimer = setTimeout(function () {
       renderSpaceContent(space);
-      requestAnimationFrame(function () {
-        if (spaceImage) spaceImage.classList.remove('is-switching');
-        if (spaceDetail) spaceDetail.classList.remove('is-switching');
-      });
-    }, 150);
+      if (spacePhotoCard) {
+        void spacePhotoCard.offsetWidth;
+        spacePhotoCard.classList.remove('is-switching');
+        spacePhotoCard.classList.add('is-opening');
+      }
+      if (spaceDetail) {
+        void spaceDetail.offsetWidth;
+        spaceDetail.classList.remove('is-switching');
+        spaceDetail.classList.add('is-opening');
+      }
+      spaceSettleTimer = setTimeout(function () {
+        if (spacePhotoCard) spacePhotoCard.classList.remove('is-opening');
+        if (spaceDetail) spaceDetail.classList.remove('is-opening');
+      }, SPACE_SETTLE_MS);
+    }, SPACE_CLOSE_MS);
   }
 
   spaceTabs.forEach(function (tab, index) {
@@ -870,10 +1306,18 @@
       setSpace(tab.getAttribute('data-space'));
     });
     tab.addEventListener('keydown', function (event) {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      var next = -1;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+        next = (index + 1) % spaceTabs.length;
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+        next = (index - 1 + spaceTabs.length) % spaceTabs.length;
+      } else if (event.key === 'Home') {
+        next = 0;
+      } else if (event.key === 'End') {
+        next = spaceTabs.length - 1;
+      }
+      if (next === -1) return;
       event.preventDefault();
-      var direction = event.key === 'ArrowDown' ? 1 : -1;
-      var next = (index + direction + spaceTabs.length) % spaceTabs.length;
       spaceTabs[next].focus();
       spaceTabs[next].click();
     });
@@ -1234,6 +1678,7 @@
         form.reset();
         activePackageKey = DEFAULT_PACKAGE;
         if (packageSelect) packageSelect.value = DEFAULT_PACKAGE;
+        refreshPackagePicker(packageSelect);
         var today = new Date();
         if (checkin) checkin.value = toISODate(addDays(today, 2));
         if (checkout) {
@@ -1350,6 +1795,7 @@
       clearTimeout(availHideTimer);
       availHideTimer = null;
     }
+    closePackagePicker(packageSelect);
     availOpener = document.activeElement;
     availDialog.hidden = false;
     document.documentElement.classList.add('has-avail');
@@ -1366,6 +1812,7 @@
 
   function closeAvail() {
     if (!availDialog || availDialog.hidden) return;
+    closePackagePicker(availPackageSelect);
     availDialog.classList.remove('is-open');
     document.documentElement.classList.remove('has-avail');
     availHideTimer = window.setTimeout(function () {
@@ -1465,6 +1912,7 @@
         if (packageSelect) {
           activePackageKey = availPackageKey;
           packageSelect.value = availPackageKey;
+          refreshPackagePicker(packageSelect);
         }
         updateGuests(availGuests);
         closeAvail();
@@ -1496,5 +1944,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   }
+
+  initPackagePicker(packageSelect);
+  initPackagePicker(availPackageSelect);
 
 })();
