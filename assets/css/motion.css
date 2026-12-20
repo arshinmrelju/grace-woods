@@ -10,35 +10,35 @@
    Phones keep the hero at rest: the photograph is the page.
    ------------------------------------------------------------ */
 @media (min-width: 681px) and (prefers-reduced-motion: no-preference) {
-  html.has-js.is-splash-done .hero-backdrop {
+  html.has-js.is-intro-done .hero-backdrop {
     animation: heroStageIn 1050ms var(--ease) 120ms both;
   }
 
-  html.has-js.is-splash-done .hero-photo-badge {
+  html.has-js.is-intro-done .hero-photo-badge {
     animation: heroBadgeIn 600ms var(--ease) 820ms both;
   }
 
-  html.has-js.is-splash-done .hero-eyebrow::before {
+  html.has-js.is-intro-done .hero-eyebrow::before {
     animation: ruleDraw 720ms var(--ease) 420ms both;
   }
 
-  html.has-js.is-splash-done .fact-item {
+  html.has-js.is-intro-done .fact-item {
     animation: heroRise 620ms var(--ease) both;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(1) {
+  html.has-js.is-intro-done .fact-item:nth-child(1) {
     animation-delay: 600ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(2) {
+  html.has-js.is-intro-done .fact-item:nth-child(2) {
     animation-delay: 670ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(3) {
+  html.has-js.is-intro-done .fact-item:nth-child(3) {
     animation-delay: 740ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(4) {
+  html.has-js.is-intro-done .fact-item:nth-child(4) {
     animation-delay: 810ms;
   }
 }
@@ -78,11 +78,11 @@
 
 /* The split hero's tilted photo panel settles into its final angle. */
 @media (min-width: 961px) and (prefers-reduced-motion: no-preference) {
-  html.has-js.is-splash-done .hero-backdrop {
+  html.has-js.is-intro-done .hero-backdrop {
     animation-name: heroPanelIn;
   }
 
-  html.has-js.is-splash-done .hero-bg-desktop.is-active {
+  html.has-js.is-intro-done .hero-bg-desktop.is-active {
     animation: heroImageDrift 22s ease-in-out 2s infinite alternate;
   }
 }
@@ -452,11 +452,39 @@ html.has-js .gallery-item.is-visible .gallery-caption {
     background-color var(--dur-base) var(--ease),
     color var(--dur-base) var(--ease),
     border-color var(--dur-base) var(--ease),
-    translate 420ms var(--ease);
+    translate 420ms var(--ease),
+    opacity 380ms var(--ease),
+    visibility 0s linear 0s;
 }
 
 .site-header.is-tucked {
   translate: 0 -104%;
+}
+
+/* While the mist scene holds the first screen, the chrome waits its turn. */
+html.is-intro-active .site-header {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -14px;
+  transition:
+    opacity 320ms var(--ease),
+    visibility 0s linear 320ms,
+    translate 420ms var(--ease);
+}
+
+.scroll-progress {
+  transition: opacity 320ms var(--ease);
+}
+
+html.is-intro-active .scroll-progress {
+  opacity: 0;
+}
+
+/* The hero waits behind the mist, so nothing behind it should take a click. */
+html.is-intro-active .opening-stage .hero,
+html.is-intro-active .opening-stage .hero * {
+  pointer-events: none;
 }
 
 .primary-nav a {
@@ -715,5 +743,21 @@ html.has-js .step-card.is-visible .step-num {
 
   img[data-parallax] {
     transform: none;
+  }
+}
+
+/* On phones the header is the app bar: it stays put so the menu and
+   the call button are always one tap away. */
+@media (max-width: 680px) {
+  .site-header.is-tucked {
+    translate: 0 0;
+  }
+
+  /* A 34px sideways slide on a nearly full-width phone block pushes the
+     page 16px wider than the screen before it scrolls into view. Enter
+     from below instead; it also reads calmer on touch screens. */
+  html.has-js .reveal[data-reveal="left"]:not(.is-visible),
+  html.has-js .reveal[data-reveal="right"]:not(.is-visible) {
+    transform: translate3d(0, 18px, 0);
   }
 }

@@ -607,7 +607,7 @@
   border-top: 1px solid var(--dark-hairline);
 }
 
-.splash-rule {
+.mist-rule {
   background: var(--marigold);
 }
 
@@ -660,13 +660,13 @@
 
   /* Phones show the hero at rest immediately — no staged reveal. */
   html.has-js .hero-enter,
-  html.has-js.is-splash-done .hero-enter {
+  html.has-js.is-intro-done .hero-enter {
     opacity: 1;
     transform: none;
     animation: none;
   }
 
-  html.has-js.is-splash-done .fact-item {
+  html.has-js.is-intro-done .fact-item {
     animation: none;
   }
 
@@ -950,82 +950,6 @@
   }
 }
 
-/* ============================================================
-   Mobile splash
-   Phones get a light splash that hands straight over to the light
-   mobile hero: cream ground, teal mark, marigold rule and a thin
-   marigold progress line. Large screens keep the dark splash.
-   ============================================================ */
-
-.splash-progress {
-  display: none;
-}
-
-@keyframes splashProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@media (max-width: 680px) {
-  html.has-js .splash {
-    background-color: var(--bg);
-    background-image: radial-gradient(
-      120% 70% at 50% 0%,
-      #fffdf7 0%,
-      rgba(255, 253, 247, 0) 68%
-    );
-    color: var(--ink);
-  }
-
-  .splash-inner {
-    gap: 0;
-  }
-
-  .splash-mark {
-    display: block;
-    animation: splashLogoIn 680ms var(--ease) 80ms both;
-  }
-
-  .splash-mark .splash-logo {
-    height: 66px;
-    animation: none;
-  }
-
-  .splash-rule {
-    width: 72px;
-    height: 2px;
-    margin-top: 10px;
-    border-radius: 2px;
-    background: var(--marigold);
-  }
-
-  .splash-meta {
-    margin-top: 15px;
-    color: var(--ink-secondary);
-    font-size: 10px;
-    letter-spacing: 0.18em;
-  }
-
-  .splash-progress {
-    display: none;
-  }
-}
-
-/* Phones open straight on the villa — no splash to wait through. */
-@media (max-width: 680px) {
-  html.has-js .splash {
-    display: none;
-  }
-
-  .splash-progress {
-    display: none;
-  }
-}
-
 .space-foot {
   justify-content: flex-end;
 }
@@ -1264,4 +1188,328 @@ main > section[id] {
   main > section[id] {
     scroll-margin-top: 78px;
   }
+}
+
+/* ============================================================
+   Phone app shell
+   A floating tab bar, a sheet menu and touch-native feedback,
+   so the page behaves less like a document and more like an app.
+   ============================================================ */
+
+.app-tabbar,
+.menu-scrim {
+  display: none;
+}
+
+/* The bar needs a little room at the end of the page. The teal footer
+   supplies it, so the page does not end in a pale strip. */
+@media (max-width: 680px) {
+  .site-footer {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .site-header {
+    box-shadow: 0 0 0 rgba(6, 58, 54, 0);
+    transition:
+      background-color var(--dur-base) var(--ease),
+      color var(--dur-base) var(--ease),
+      border-color var(--dur-base) var(--ease),
+      box-shadow 300ms var(--ease);
+  }
+
+  .site-header.is-scrolled {
+    box-shadow: 0 10px 26px rgba(6, 58, 54, 0.08);
+  }
+
+  .app-tab,
+  .mobile-menu-links a,
+  .menu-toggle,
+  .gallery-item,
+  .btn,
+  .space-tab,
+  .hero-dot {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* ---------- Floating tab bar ---------- */
+  .app-tabbar {
+    position: fixed;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    z-index: 860;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    align-items: stretch;
+    gap: 2px;
+    height: 62px;
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.64);
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(255, 252, 246, 0.92), rgba(247, 241, 230, 0.88));
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+    box-shadow:
+      0 18px 38px rgba(6, 58, 54, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(calc(100% + 26px));
+    transition:
+      transform 420ms cubic-bezier(0.22, 0.9, 0.28, 1),
+      opacity 240ms var(--ease),
+      visibility 0s linear 420ms;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  html.is-past-hero .app-tabbar {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      transform 420ms cubic-bezier(0.22, 0.9, 0.28, 1),
+      opacity 240ms var(--ease),
+      visibility 0s;
+  }
+
+  /* Full-screen sheets replace the bar instead of showing it through
+     their backdrop. */
+  html.has-avail .app-tabbar,
+  html.has-lightbox .app-tabbar {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(calc(100% + 26px));
+  }
+
+  .app-tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color 200ms var(--ease),
+      background-color 200ms var(--ease),
+      transform 150ms var(--ease);
+  }
+
+  .app-tab svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 1.6;
+  }
+
+  .app-tab:active {
+    transform: scale(0.94);
+  }
+
+  .app-tab.is-active {
+    background: rgba(26, 127, 117, 0.08);
+    color: var(--teal);
+  }
+
+  .app-tab--book {
+    flex-direction: row;
+    gap: 6px;
+    padding: 0 15px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #f8cc6c, var(--marigold));
+    color: var(--teal-deep);
+    font-size: 12px;
+    box-shadow:
+      0 8px 18px rgba(198, 132, 12, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .app-tab--book svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2;
+  }
+
+  .app-tab--book:active {
+    background: linear-gradient(180deg, #f3c158, #e2a52c);
+  }
+
+  .app-tab--book.is-active {
+    background: linear-gradient(180deg, #f8cc6c, var(--marigold));
+    color: var(--teal-deep);
+  }
+
+  /* The floating WhatsApp bubble would fight with the tab bar. The
+     Book sheet already carries WhatsApp, so phones use that instead. */
+  .whatsapp-float {
+    display: none;
+  }
+
+  /* ---------- Sheet menu ---------- */
+  .menu-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 880;
+    display: block;
+    background: rgba(6, 58, 54, 0.44);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms var(--ease);
+  }
+
+  .menu-scrim.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-menu {
+    top: auto;
+    bottom: 0;
+    max-height: 88svh;
+    padding: 11px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -22px 60px rgba(6, 58, 54, 0.3);
+    transform: translateY(104%);
+    transition:
+      transform 420ms cubic-bezier(0.22, 0.9, 0.28, 1),
+      opacity 220ms var(--ease),
+      visibility 0s linear 420ms;
+  }
+
+  .mobile-menu.is-open {
+    transform: none;
+    transition:
+      transform 420ms cubic-bezier(0.22, 0.9, 0.28, 1),
+      opacity 220ms var(--ease),
+      visibility 0s;
+  }
+
+  .mobile-menu::before {
+    content: "";
+    flex: none;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: rgba(11, 79, 74, 0.16);
+  }
+
+  .mobile-menu-label {
+    margin-bottom: 6px;
+  }
+
+  .mobile-menu-links a {
+    padding: 13px 0;
+    font-size: 21px;
+  }
+
+  /* A matching grabber on the availability sheet. */
+  .avail-panel::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: rgba(11, 79, 74, 0.16);
+  }
+
+  /* ---------- Swipeable gallery strip ---------- */
+  .gallery-bento {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-inline: -18px;
+    padding: 2px 18px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 18px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gallery-bento::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-item,
+  .gallery-item--feature {
+    flex: 0 0 82%;
+    height: auto;
+    scroll-snap-align: start;
+  }
+
+  .gallery-item--feature .gallery-thumb,
+  .gallery-thumb {
+    flex: none;
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery-expand {
+    opacity: 1;
+    transform: none;
+    background: rgba(6, 58, 54, 0.62);
+  }
+
+  .gallery-item:active .gallery-thumb img {
+    transform: scale(1.02);
+  }
+}
+
+@media (max-width: 380px) {
+  .app-tabbar {
+    right: 10px;
+    left: 10px;
+    height: 60px;
+    border-radius: 20px;
+  }
+
+  .app-tab--book {
+    padding: 0 12px;
+    font-size: 11.5px;
+  }
+
+  .gallery-bento {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+
+  .gallery-item,
+  .gallery-item--feature {
+    flex-basis: 84%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tabbar,
+  .mobile-menu,
+  .menu-scrim,
+  .avail-panel,
+  .site-header {
+    transition: none;
+  }
+}
+
+/* Off-screen reveal offsets must never give the page a sideways pan. */
+html {
+  overflow-x: clip;
 }

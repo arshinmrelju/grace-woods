@@ -117,6 +117,8 @@
      ------------------------------------------------------------ */
   var header = document.getElementById('site-header');
   var mobileMenu = document.getElementById('mobile-menu');
+  var openingEl = document.getElementById('opening');
+  var openingStageEl = openingEl ? openingEl.querySelector('.opening-stage') : null;
   var lastScroll = window.pageYOffset || 0;
   var headerTicking = false;
 
@@ -125,8 +127,18 @@
 
     var y = Math.max(0, window.pageYOffset || 0);
     var delta = y - lastScroll;
+    var introHold = root.classList.contains('is-intro-active');
 
-    if (mobileMenu && mobileMenu.classList.contains('is-open')) {
+    /* Stay put while the mist still holds the screen and for a beat after
+       landing, so the header does not vanish the moment the hero arrives. */
+    if (!introHold && openingEl && openingStageEl) {
+      var land = openingEl.offsetHeight - openingStageEl.offsetHeight;
+      if (y <= land + 110) introHold = true;
+    }
+
+    if (introHold) {
+      header.classList.remove('is-tucked');
+    } else if (mobileMenu && mobileMenu.classList.contains('is-open')) {
       header.classList.remove('is-tucked');
     } else if (y < 120) {
       header.classList.remove('is-tucked');

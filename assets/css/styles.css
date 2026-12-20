@@ -150,7 +150,7 @@ body {
   font-size: 15px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 img {
@@ -239,85 +239,411 @@ ol {
   will-change: transform;
 }
 
-/* ---------- Splash screen ---------- */
-.splash {
-  display: none;
+/* ---------- Mist intro — the opening cloud scene of Wayanad ---------- */
+.opening,
+.opening-stage {
+  position: relative;
 }
 
-html.has-js .splash {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  background: var(--dark-bg);
-  color: var(--dark-ink);
-  opacity: 1;
-  transition:
-    opacity 540ms var(--ease),
-    visibility 540ms var(--ease);
+.mist-intro {
+  --mist-e: 0;
+  --mist-core: 1;
+  --mist-lift: 0;
+  --mist-hint: 1;
+  --mist-fly: 0;
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--teal-deep);
 }
 
-html.has-js .splash.is-leaving {
-  opacity: 0;
-  visibility: hidden;
+.mist-pin {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.mist-sky,
+.mist-ridge,
+.mist-layer,
+.mist-halo,
+.mist-core,
+.mist-hint {
   pointer-events: none;
 }
 
-.splash-inner {
+.mist-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(80% 55% at 50% 82%, rgba(245, 184, 61, 0.24) 0%, rgba(245, 184, 61, 0) 64%),
+    radial-gradient(64% 48% at 50% 46%, rgba(243, 239, 230, 0.18) 0%, rgba(243, 239, 230, 0) 72%),
+    linear-gradient(180deg, #062f2c 0%, #0a4641 30%, #0f5e57 64%, #146b62 100%);
+  opacity: calc(1 - var(--mist-e));
+}
+
+.mist-ridge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 60svh;
+  transform: translate3d(0, calc(var(--mist-e) * 16svh), 0) scale(calc(1 + var(--mist-e) * 0.08));
+  transform-origin: 50% 100%;
+  opacity: calc(1 - var(--mist-e) * 1.08);
+  will-change: transform, opacity;
+}
+
+.mist-ridge-far,
+.mist-ridge-near {
+  stroke: none;
+}
+
+.mist-ridge-far {
+  fill: #0f5a53;
+  opacity: 0.72;
+}
+
+.mist-ridge-near {
+  fill: #063a36;
+  opacity: 0.95;
+}
+
+.mist-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.mist-layer--back {
+  z-index: 2;
+  transform: translate3d(0, calc(var(--mist-e) * -16svh), 0) scale(calc(1 + var(--mist-e) * 0.14));
+  opacity: calc(1 - var(--mist-e) * 1.05);
+}
+
+.mist-layer--left {
+  z-index: 3;
+  transform: translate3d(calc(var(--mist-e) * -52vw), calc(var(--mist-e) * -4svh), 0) scale(calc(1 + var(--mist-e) * 0.08));
+  opacity: calc(1 - var(--mist-e) * 1.12);
+}
+
+.mist-layer--right {
+  z-index: 3;
+  transform: translate3d(calc(var(--mist-e) * 52vw), calc(var(--mist-e) * -4svh), 0) scale(calc(1 + var(--mist-e) * 0.08));
+  opacity: calc(1 - var(--mist-e) * 1.12);
+}
+
+.mist-layer--front {
+  z-index: 6;
+  transform: translate3d(0, calc(var(--mist-e) * 46svh), 0);
+  opacity: calc(1 - var(--mist-e) * 1.12);
+}
+
+/* Each cloud is a cluster of soft radial puffs, blurred into vapour. */
+.mist-cloud {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  background-image:
+    radial-gradient(closest-side, rgba(255, 252, 244, 0.78), rgba(255, 252, 244, 0.34) 48%, rgba(255, 252, 244, 0) 100%),
+    radial-gradient(closest-side, rgba(255, 252, 244, 0.66), rgba(255, 252, 244, 0.26) 50%, rgba(255, 252, 244, 0) 100%),
+    radial-gradient(closest-side, rgba(216, 236, 230, 0.55), rgba(216, 236, 230, 0.2) 52%, rgba(216, 236, 230, 0) 100%),
+    radial-gradient(closest-side, rgba(255, 252, 244, 0.46), rgba(255, 252, 244, 0) 100%);
+  background-repeat: no-repeat;
+  background-size: 62% 80%, 56% 66%, 50% 60%, 42% 48%;
+  background-position: 8% 62%, 44% 20%, 78% 56%, 96% 82%;
+  filter: blur(18px);
+  animation: mistDrift var(--drift, 34s) ease-in-out var(--drift-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.mist-cloud--b1 {
+  top: -16svh;
+  left: -12vw;
+  width: 60vw;
+  height: 40svh;
+  opacity: 0.72;
+  filter: blur(24px);
+  --drift: 40s;
+}
+
+.mist-cloud--b2 {
+  top: -20svh;
+  right: -14vw;
+  width: 64vw;
+  height: 42svh;
+  opacity: 0.7;
+  filter: blur(24px);
+  --drift: 46s;
+  --drift-delay: -12s;
+  animation-direction: alternate-reverse;
+}
+
+.mist-cloud--b3 {
+  top: 0;
+  left: 30vw;
+  width: 46vw;
+  height: 28svh;
+  opacity: 0.45;
+  filter: blur(24px);
+  --drift: 36s;
+  --drift-delay: -6s;
+}
+
+.mist-cloud--l1 {
+  top: 10svh;
+  left: -18vw;
+  width: 50vw;
+  height: 36svh;
+  opacity: 0.85;
+  --drift: 32s;
+}
+
+.mist-cloud--l2 {
+  top: 42svh;
+  left: -22vw;
+  width: 60vw;
+  height: 42svh;
+  opacity: 0.9;
+  --drift: 38s;
+  --drift-delay: -9s;
+  animation-direction: alternate-reverse;
+}
+
+.mist-cloud--l3 {
+  top: 30svh;
+  left: 12vw;
+  width: 32vw;
+  height: 24svh;
+  opacity: 0.5;
+  filter: blur(22px);
+  --drift: 28s;
+  --drift-delay: -4s;
+}
+
+.mist-cloud--r1 {
+  top: 6svh;
+  right: -18vw;
+  width: 52vw;
+  height: 38svh;
+  opacity: 0.85;
+  --drift: 34s;
+  --drift-delay: -7s;
+  animation-direction: alternate-reverse;
+}
+
+.mist-cloud--r2 {
+  top: 40svh;
+  right: -22vw;
+  width: 62vw;
+  height: 44svh;
+  opacity: 0.9;
+  --drift: 40s;
+  --drift-delay: -3s;
+}
+
+.mist-cloud--r3 {
+  top: 34svh;
+  right: 12vw;
+  width: 34vw;
+  height: 25svh;
+  opacity: 0.5;
+  filter: blur(22px);
+  --drift: 30s;
+  --drift-delay: -11s;
+  animation-direction: alternate-reverse;
+}
+
+.mist-cloud--f1 {
+  bottom: -22svh;
+  left: -12vw;
+  width: 124vw;
+  height: 46svh;
+  opacity: 0.8;
+  filter: blur(26px);
+  --drift: 30s;
+}
+
+.mist-cloud--f2 {
+  bottom: -2svh;
+  left: 0;
+  width: 44vw;
+  height: 26svh;
+  opacity: 0.55;
+  filter: blur(24px);
+  --drift: 26s;
+  --drift-delay: -5s;
+  animation-direction: alternate-reverse;
+}
+
+.mist-cloud--f3 {
+  right: -2vw;
+  bottom: 0;
+  width: 42vw;
+  height: 25svh;
+  opacity: 0.5;
+  filter: blur(24px);
+  --drift: 28s;
+  --drift-delay: -9s;
+}
+
+/* A lit pocket of mist that cradles the mark. */
+.mist-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 4;
+  width: min(78vmin, 820px);
+  aspect-ratio: 1.55;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 252, 243, 0.36) 0%,
+    rgba(255, 252, 243, 0.16) 44%,
+    rgba(255, 252, 243, 0) 78%
+  );
+  filter: blur(28px);
+  opacity: calc(var(--mist-core) * 0.95);
+  transform: translate(-50%, -50%) scale(calc(1 + var(--mist-lift) * 0.3));
+  will-change: transform, opacity;
+}
+
+.mist-core {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  justify-content: center;
   gap: 18px;
-  transition:
-    opacity 380ms var(--ease),
-    transform 460ms var(--ease);
+  padding: 24px;
+  text-align: center;
 }
 
-.splash.is-leaving .splash-inner {
-  opacity: 0;
-  transform: translateY(-10px) scale(0.985);
-}
-
-.splash-logo {
-  width: auto;
-  height: 76px;
-  object-fit: contain;
-  animation: splashLogoIn 680ms var(--ease) 80ms both;
-}
-
-.splash-rule {
+/* The mark is measured against the header brand, then flies there on scroll. */
+.mist-logo-stack {
+  position: relative;
   display: block;
-  width: 104px;
+  height: clamp(84px, 15svh, 122px);
+  filter:
+    drop-shadow(0 14px 28px rgba(3, 30, 28, 0.45))
+    drop-shadow(0 0 30px rgba(255, 250, 240, 0.28));
+  transform:
+    translate3d(
+      calc(var(--mist-fly, 0) * var(--mist-logo-x, 0px)),
+      calc(var(--mist-fly, 0) * var(--mist-logo-y, 0px)),
+      0
+    )
+    scale(calc(1 + (var(--mist-logo-scale, 1) - 1) * var(--mist-fly, 0)));
+  transform-origin: 50% 50%;
+  animation: mistLogoIn 900ms var(--ease) 120ms backwards;
+  transition: opacity 300ms var(--ease);
+  will-change: transform, opacity;
+}
+
+/* The flying mark hands off to the header brand as the bar appears. */
+@media (prefers-reduced-motion: no-preference) {
+  html.has-js:not(.is-intro-active) .mist-logo-stack {
+    opacity: 0;
+  }
+}
+
+.mist-logo-stack .mist-logo {
+  display: block;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mist-logo-stack .mist-logo--ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--mist-ink, 0);
+}
+
+.mist-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  opacity: var(--mist-core);
+  transform: translate3d(0, calc(var(--mist-lift) * -10svh), 0);
+  will-change: transform, opacity;
+}
+
+.mist-rule {
+  display: block;
+  width: 112px;
   height: 1px;
   background: var(--accent-on-dark);
   transform-origin: center;
-  animation: splashRuleIn 560ms var(--ease) 280ms both;
+  animation: mistRuleIn 700ms var(--ease) 420ms both;
 }
 
-.splash-meta {
+.mist-meta {
   color: var(--dark-ink-muted);
   font-family: var(--mono);
   font-size: 12px;
-  letter-spacing: 0.04em;
-  animation: splashMetaIn 560ms var(--ease) 420ms both;
+  letter-spacing: 0.08em;
+  animation: mistMetaIn 700ms var(--ease) 560ms both;
 }
 
-@keyframes splashLogoIn {
+.mist-hint {
+  position: absolute;
+  right: 0;
+  bottom: clamp(22px, 5svh, 44px);
+  left: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 250, 240, 0.68);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: var(--mist-hint);
+}
+
+.mist-hint-label,
+.mist-hint-line {
+  animation: mistHintIn 800ms var(--ease) 900ms both;
+}
+
+.mist-hint-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 42px;
+  overflow: hidden;
+  background: rgba(255, 250, 240, 0.22);
+}
+
+.mist-hint-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0), rgba(255, 250, 240, 0.9));
+  transform-origin: 50% 0;
+  animation: mistHintLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) 1.6s infinite;
+}
+
+@keyframes mistLogoIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
-@keyframes splashRuleIn {
+@keyframes mistRuleIn {
   from {
     opacity: 0;
     transform: scaleX(0);
@@ -328,7 +654,18 @@ html.has-js .splash.is-leaving {
   }
 }
 
-@keyframes splashMetaIn {
+@keyframes mistMetaIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mistHintIn {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -336,6 +673,149 @@ html.has-js .splash.is-leaving {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes mistDrift {
+  from {
+    transform: translate3d(-2.5%, 1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2.5%, -2%, 0) scale(1.05);
+  }
+}
+
+@keyframes mistHintLine {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  25% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+/* With JS the hero is held in place while the mist scene clears over it,
+   then the whole opening releases and the page scrolls on normally.
+   main.js sizes the track to the hero height plus the clearing distance. */
+html.has-js .opening {
+  height: 210svh;
+}
+
+html.has-js .opening-stage {
+  position: sticky;
+  top: 0;
+}
+
+/* Keep the hero filling the viewport so nothing pale shows beneath it
+   while the clouds are still parting. Phones keep their taller flow hero. */
+@media (min-width: 681px) {
+  html.has-js .opening-stage .hero {
+    min-height: 100svh;
+    max-height: none;
+  }
+}
+
+@media (min-width: 961px) {
+  html.has-js .opening-stage .hero {
+    height: 100svh;
+  }
+}
+
+html.has-js .mist-intro {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 20;
+  height: 100svh;
+  background: transparent;
+  pointer-events: none;
+}
+
+@media (max-width: 680px) {
+  .mist-ridge {
+    height: 46svh;
+  }
+
+  .mist-cloud {
+    height: auto;
+    aspect-ratio: 1.5;
+    filter: blur(12px);
+  }
+
+  .mist-cloud--b1,
+  .mist-cloud--b2,
+  .mist-cloud--b3 {
+    filter: blur(16px);
+  }
+
+  .mist-cloud--l3,
+  .mist-cloud--r3 {
+    filter: blur(14px);
+  }
+
+  .mist-cloud--f1 {
+    filter: blur(18px);
+  }
+
+  .mist-cloud--f2,
+  .mist-cloud--f3 {
+    filter: blur(16px);
+  }
+
+  .mist-cloud--b3,
+  .mist-cloud--l3,
+  .mist-cloud--r3 {
+    display: none;
+  }
+
+  .mist-halo {
+    width: 92vmin;
+    filter: blur(20px);
+  }
+
+  .mist-core {
+    gap: 13px;
+  }
+
+  .mist-copy {
+    gap: 13px;
+  }
+
+  .mist-logo-stack {
+    height: clamp(64px, 11svh, 88px);
+  }
+
+  .mist-rule {
+    width: 78px;
+    height: 2px;
+    margin-top: 2px;
+    border-radius: 2px;
+  }
+
+  .mist-meta {
+    color: rgba(255, 250, 240, 0.74);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+  }
+
+  .mist-hint {
+    bottom: 20px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+  }
+
+  .mist-hint-line {
+    height: 32px;
   }
 }
 
@@ -1128,7 +1608,7 @@ html.has-js .hero-enter {
   transform: translateY(14px);
 }
 
-html.has-js.is-splash-done .hero-enter {
+html.has-js.is-intro-done .hero-enter {
   animation: heroRise 700ms var(--ease) calc(var(--d, 0) * 75ms + 60ms) both;
 }
 
@@ -2632,10 +3112,6 @@ html.has-js.is-splash-done .hero-enter {
     height: 44px;
   }
 
-  .splash-logo {
-    height: 58px;
-  }
-
   .section {
     padding: 64px 0;
   }
@@ -2923,23 +3399,23 @@ html.has-js.is-splash-done .hero-enter {
     display: none;
   }
 
-  html.has-js.is-splash-done .fact-item {
+  html.has-js.is-intro-done .fact-item {
     animation: heroRise 620ms var(--ease) both;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(1) {
+  html.has-js.is-intro-done .fact-item:nth-child(1) {
     animation-delay: 460ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(2) {
+  html.has-js.is-intro-done .fact-item:nth-child(2) {
     animation-delay: 530ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(3) {
+  html.has-js.is-intro-done .fact-item:nth-child(3) {
     animation-delay: 600ms;
   }
 
-  html.has-js.is-splash-done .fact-item:nth-child(4) {
+  html.has-js.is-intro-done .fact-item:nth-child(4) {
     animation-delay: 670ms;
   }
 
@@ -3279,6 +3755,25 @@ html.has-js.is-splash-done .hero-enter {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  /* The mist stays a still opening plate; scrolling moves straight on to the page. */
+  html.has-js .opening {
+    height: auto;
+  }
+
+  html.has-js .opening-stage {
+    position: relative;
+  }
+
+  html.has-js .mist-intro {
+    position: relative;
+    pointer-events: auto;
+  }
+
+  .mist-cloud,
+  .mist-hint-line::after {
+    animation: none;
   }
 
   html.has-js .reveal {

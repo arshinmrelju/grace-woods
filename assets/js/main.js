@@ -6,50 +6,139 @@
 (function () {
   'use strict';
 
-  document.documentElement.classList.add('has-js');
+  var root = document.documentElement;
+  root.classList.add('has-js');
+
+  var prefersReducedMotion =
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------
-     Splash screen
+     Mist intro — the hero is held in place while the opening cloud
+     scene clears over it, then the page scrolls on. `is-intro-done`
+     latches once the hero starts to show; `is-intro-active` tracks
+     the pinned opening.
      ------------------------------------------------------------ */
 
-  var splash = document.getElementById('splash');
-  var splashTimer = null;
-  var splashRemoved = false;
+  var opening = document.getElementById('opening');
+  var openingStage = opening ? opening.querySelector('.opening-stage') : null;
+  var intro = document.getElementById('mist-intro');
+  var introHero = document.getElementById('hero');
+  var introDone = false;
+  var introTicking = false;
 
-  function dismissSplash() {
-    if (splashRemoved) return;
-    splashRemoved = true;
-    if (splashTimer) clearTimeout(splashTimer);
-    document.documentElement.classList.add('is-splash-done');
-    if (splash) {
-      splash.classList.add('is-leaving');
-      setTimeout(function () {
-        if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 580);
-    }
+  function markIntroDone() {
+    if (introDone) return;
+    introDone = true;
+    root.classList.add('is-intro-done');
+    if (introHero && 'inert' in introHero) introHero.inert = false;
   }
 
-  if (splash) {
-    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var isPhone = window.matchMedia && window.matchMedia('(max-width: 680px)').matches;
-    if (prefersReduced || isPhone) {
-      // Phones go straight to the villa: no intro to sit through.
-      dismissSplash();
-    } else {
-      splashTimer = setTimeout(dismissSplash, 1250);
-      splash.addEventListener('click', dismissSplash);
-      document.addEventListener(
-        'keydown',
-        function onSplashKey(event) {
-          if (event.key === 'Escape' && !splashRemoved) {
-            dismissSplash();
-            document.removeEventListener('keydown', onSplashKey);
-          }
-        }
-      );
+  function isNarrowIntro() {
+    return !!(window.matchMedia && window.matchMedia('(max-width: 680px)').matches);
+  }
+
+  function introDistance() {
+    var height = window.innerHeight || 800;
+    return Math.round(height * (isNarrowIntro() ? 0.62 : 0.9));
+  }
+
+  /* The mist mark sits centred in the pin; measure where it should land in
+     the header brand so the scroll flight ends exactly on the header logo. */
+  function offsetCenterIn(el, rootEl) {
+    var x = 0;
+    var y = 0;
+    var node = el;
+    while (node && node !== rootEl) {
+      x += node.offsetLeft;
+      y += node.offsetTop;
+      node = node.offsetParent;
     }
+    if (node !== rootEl) return null;
+    return { x: x + el.offsetWidth / 2, y: y + el.offsetHeight / 2 };
+  }
+
+  function measureLogoFlight() {
+    if (!intro) return;
+    var stack = intro.querySelector('.mist-logo-stack');
+    var brand = document.querySelector('.site-header .brand');
+    if (!stack || !brand || !stack.offsetHeight) return;
+    var start = offsetCenterIn(stack, intro);
+    if (!start) return;
+    var targetX = brand.offsetLeft + brand.offsetWidth / 2;
+    var targetY = brand.offsetTop + brand.offsetHeight / 2;
+    intro.style.setProperty('--mist-logo-x', (targetX - start.x).toFixed(1) + 'px');
+    intro.style.setProperty('--mist-logo-y', (targetY - start.y).toFixed(1) + 'px');
+    intro.style.setProperty('--mist-logo-scale', (brand.offsetHeight / stack.offsetHeight).toFixed(4));
+  }
+
+  function layoutIntro() {
+    if (!opening || !openingStage || !intro || prefersReducedMotion) return;
+    opening.style.height = openingStage.offsetHeight + introDistance() + 'px';
+    intro.style.height = (window.innerHeight || 800) + 'px';
+    measureLogoFlight();
+  }
+
+  function smoothIntro(t) {
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    return t * t * (3 - 2 * t);
+  }
+
+  function introPhase(from, to, value) {
+    return smoothIntro((value - from) / (to - from));
+  }
+
+  function updateIntro() {
+    introTicking = false;
+    if (!opening || !openingStage || !intro || prefersReducedMotion) {
+      root.classList.remove('is-intro-active');
+      markIntroDone();
+      return;
+    }
+
+    var distance = opening.offsetHeight - openingStage.offsetHeight;
+    var y = Math.max(0, window.pageYOffset || window.scrollY || 0);
+    var p = distance > 0 ? Math.min(1, y / distance) : 1;
+
+    intro.style.setProperty('--mist-e', introPhase(0.06, 0.86, p).toFixed(4));
+    intro.style.setProperty('--mist-core', (1 - introPhase(0.14, 0.46, p)).toFixed(4));
+    intro.style.setProperty('--mist-lift', introPhase(0.14, 0.6, p).toFixed(4));
+    intro.style.setProperty('--mist-hint', (1 - introPhase(0, 0.12, p)).toFixed(4));
+    intro.style.setProperty('--mist-fly', introPhase(0.1, 0.88, p).toFixed(4));
+    /* Phones land in a light header, so the mark inks over as it settles. */
+    intro.style.setProperty('--mist-ink', isNarrowIntro() ? introPhase(0.52, 0.84, p).toFixed(4) : '0');
+
+    if (p >= 0.4) markIntroDone();
+    var active = p < 0.9;
+    root.classList.toggle('is-intro-active', active);
+    if (introHero && 'inert' in introHero) introHero.inert = active;
+  }
+
+  function onIntroScroll() {
+    if (introTicking) return;
+    introTicking = true;
+    requestAnimationFrame(updateIntro);
+  }
+
+  function refreshIntro() {
+    layoutIntro();
+    onIntroScroll();
+  }
+
+  if (opening && openingStage && intro) {
+    if (!prefersReducedMotion && introHero && 'inert' in introHero) {
+      introHero.inert = true;
+    }
+    layoutIntro();
+    window.addEventListener('scroll', onIntroScroll, { passive: true });
+    window.addEventListener('resize', refreshIntro);
+    window.addEventListener('load', refreshIntro);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(refreshIntro).observe(openingStage);
+    }
+    updateIntro();
   } else {
-    document.documentElement.classList.add('is-splash-done');
+    root.classList.remove('is-intro-active');
+    markIntroDone();
   }
 
   var WHATSAPP_NUMBER = '919847012345';
@@ -114,13 +203,20 @@
   var whatsappFloat = document.getElementById('whatsapp-float');
   var menuToggle = document.getElementById('menu-toggle');
   var mobileMenu = document.getElementById('mobile-menu');
+  var menuScrim = document.getElementById('menu-scrim');
   var menuIcon = menuToggle ? menuToggle.querySelector('use') : null;
+  var appTabs = Array.prototype.slice.call(document.querySelectorAll('.app-tab'));
+  var appTabSections = appTabs
+    .map(function (tab) {
+      return { tab: tab, el: document.getElementById(tab.getAttribute('data-tab')) };
+    })
+    .filter(function (item) {
+      return item.el;
+    });
   var menuOpen = false;
   var footerInView = false;
   var bookingInView = false;
   var scrollTicking = false;
-  var prefersReducedMotion =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ------------------------------------------------------------
      Rotating hero photography
@@ -299,6 +395,10 @@
     var pastHero = heroBottom <= 96;
     if (header) {
       header.classList.toggle('is-over-hero', !pastHero && !menuOpen);
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    }
+    if (appTabs.length) {
+      document.documentElement.classList.toggle('is-past-hero', pastHero);
     }
     if (whatsappFloat) {
       var showFloat = hero ? heroBottom < window.innerHeight * 0.45 : window.scrollY > 360;
@@ -307,6 +407,33 @@
         showFloat && !menuOpen && !footerInView && !bookingInView
       );
     }
+  }
+
+  function updateAppTabs() {
+    if (!appTabSections.length) return;
+
+    // Anchor jumps land ~150px down (72px scroll padding + 78px scroll
+    // margin), so a section counts as current a little below the header.
+    var line = 168;
+    var activeId = 'top';
+
+    appTabSections.forEach(function (item) {
+      if (item.el.getBoundingClientRect().top <= line) {
+        activeId = item.tab.getAttribute('data-tab');
+      }
+    });
+
+    appTabSections.forEach(function (item) {
+      var on = item.tab.getAttribute('data-tab') === activeId;
+      item.tab.classList.toggle('is-active', on);
+      if (item.tab.tagName === 'A') {
+        if (on) {
+          item.tab.setAttribute('aria-current', 'location');
+        } else {
+          item.tab.removeAttribute('aria-current');
+        }
+      }
+    });
   }
 
   function updateScrollMotion() {
@@ -334,6 +461,7 @@
     requestAnimationFrame(function () {
       scrollTicking = false;
       updateHeaderState();
+      updateAppTabs();
       updateScrollMotion();
     });
   }
@@ -364,6 +492,7 @@
     if (!menuToggle || !mobileMenu) return;
     menuOpen = open;
     mobileMenu.classList.toggle('is-open', open);
+    if (menuScrim) menuScrim.classList.toggle('is-open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
     menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (menuIcon) menuIcon.setAttribute('href', open ? '#i-x' : '#i-menu');
@@ -385,14 +514,22 @@
     });
   }
 
+  if (menuScrim) {
+    menuScrim.addEventListener('click', function () {
+      setMenu(false);
+    });
+  }
+
   window.addEventListener('resize', function () {
     if (window.innerWidth > 960 && menuOpen) setMenu(false);
     updateHeaderState();
+    updateAppTabs();
     updateScrollMotion();
   });
 
   window.addEventListener('scroll', onScroll, { passive: true });
   updateHeaderState();
+  updateAppTabs();
   updateScrollMotion();
 
   /* ------------------------------------------------------------
@@ -624,6 +761,7 @@
     renderPhoto();
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('has-lightbox');
     requestAnimationFrame(function () {
       lightbox.classList.add('is-open');
     });
@@ -636,6 +774,7 @@
     document.body.style.overflow = '';
     lightboxTimer = setTimeout(function () {
       lightbox.hidden = true;
+      document.documentElement.classList.remove('has-lightbox');
       if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
     }, 260);
   }

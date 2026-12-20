@@ -12,6 +12,9 @@
   <meta name="theme-color" content="#f7f1e6" media="(max-width: 680px)" />
   <script>
     document.documentElement.classList.add('has-js');
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      document.documentElement.classList.add('is-intro-active');
+    }
   </script>
   <meta property="og:title" content="Grace Wood Service Villa — Pulpally, Wayanad" />
   <meta
@@ -62,25 +65,6 @@
       <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a11 11 0 0 1 14 0M8.5 16a6 6 0 0 1 7 0M2 9a16 16 0 0 1 20 0" /><path d="M12 20h.01" /></symbol>
     </defs>
   </svg>
-
-  <div class="splash" id="splash" aria-hidden="true">
-    <div class="splash-inner">
-      <picture class="splash-mark">
-        <!-- Phones get the light splash, so the mark switches to ink. -->
-        <source media="(max-width: 680px)" srcset="assets/img/logo-ink.png" />
-        <img
-          class="splash-logo"
-          src="assets/img/logo-ivory.png"
-          alt=""
-          width="220"
-          height="110"
-        />
-      </picture>
-      <span class="splash-rule"></span>
-      <span class="splash-meta">Pulpally · Wayanad · 820 m</span>
-    </div>
-    <span class="splash-progress" aria-hidden="true"></span>
-  </div>
 
   <header class="site-header is-over-hero" id="site-header">
     <div class="header-inner">
@@ -139,7 +123,88 @@
     </div>
   </nav>
 
+  <div class="menu-scrim" id="menu-scrim" aria-hidden="true"></div>
+
   <main id="top">
+    <!-- Opening: the mist of Wayanad parts to land on the pinned hero -->
+    <div class="opening" id="opening">
+      <div class="opening-stage">
+    <section class="mist-intro" id="mist-intro" aria-label="Grace Wood Service Villa — Pulpally, Wayanad, 820 m">
+      <div class="mist-pin">
+        <div class="mist-sky" aria-hidden="true"></div>
+        <svg
+          class="mist-ridge"
+          viewBox="0 0 1440 520"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            class="mist-ridge-far"
+            d="M0 300C110 268 200 236 320 258 450 282 540 208 700 196 850 185 950 268 1100 252 1230 238 1330 190 1440 216V520H0Z"
+          />
+          <path
+            class="mist-ridge-near"
+            d="M0 396C150 364 260 350 410 372 560 394 640 330 790 326 920 322 1010 380 1160 366 1290 354 1370 322 1440 336V520H0Z"
+          />
+        </svg>
+
+        <div class="mist-layer mist-layer--back" aria-hidden="true">
+          <span class="mist-cloud mist-cloud--b1"></span>
+          <span class="mist-cloud mist-cloud--b2"></span>
+          <span class="mist-cloud mist-cloud--b3"></span>
+        </div>
+        <div class="mist-layer mist-layer--left" aria-hidden="true">
+          <span class="mist-cloud mist-cloud--l1"></span>
+          <span class="mist-cloud mist-cloud--l2"></span>
+          <span class="mist-cloud mist-cloud--l3"></span>
+        </div>
+        <div class="mist-layer mist-layer--right" aria-hidden="true">
+          <span class="mist-cloud mist-cloud--r1"></span>
+          <span class="mist-cloud mist-cloud--r2"></span>
+          <span class="mist-cloud mist-cloud--r3"></span>
+        </div>
+
+        <div class="mist-halo" aria-hidden="true"></div>
+
+        <div class="mist-core">
+          <span class="mist-logo-stack">
+            <img
+              class="mist-logo mist-logo--ivory"
+              src="assets/img/logo-ivory.png"
+              alt="Grace Wood Service Villa"
+              width="260"
+              height="130"
+              fetchpriority="high"
+            />
+            <img
+              class="mist-logo mist-logo--ink"
+              src="assets/img/logo-ink.png"
+              alt=""
+              aria-hidden="true"
+              width="260"
+              height="130"
+            />
+          </span>
+          <span class="mist-copy">
+            <span class="mist-rule" aria-hidden="true"></span>
+            <span class="mist-meta">Pulpally · Wayanad · 820 m</span>
+          </span>
+        </div>
+
+        <div class="mist-layer mist-layer--front" aria-hidden="true">
+          <span class="mist-cloud mist-cloud--f1"></span>
+          <span class="mist-cloud mist-cloud--f2"></span>
+          <span class="mist-cloud mist-cloud--f3"></span>
+        </div>
+
+        <div class="mist-hint" aria-hidden="true">
+          <span class="mist-hint-label">Scroll to part the mist</span>
+          <span class="mist-hint-line"></span>
+        </div>
+      </div>
+    </section>
+
     <!-- Full-bleed atmospheric Hero -->
     <section class="hero" id="hero">
       <div class="hero-backdrop">
@@ -311,6 +376,8 @@
         </svg>
       </div>
     </section>
+      </div>
+    </div>
 
     <!-- How booking works -->
     <section class="section section--stone steps-band" id="how">
@@ -1027,6 +1094,29 @@
       </div>
     </div>
   </footer>
+
+  <nav class="app-tabbar" id="app-tabbar" aria-label="Quick navigation">
+    <a class="app-tab" href="#top" data-tab="top">
+      <svg aria-hidden="true"><use href="#i-home" /></svg>
+      <span>Home</span>
+    </a>
+    <a class="app-tab" href="#villa" data-tab="villa">
+      <svg aria-hidden="true"><use href="#i-tree" /></svg>
+      <span>Villa</span>
+    </a>
+    <a class="app-tab" href="#spaces" data-tab="spaces">
+      <svg aria-hidden="true"><use href="#i-coffee" /></svg>
+      <span>Spaces</span>
+    </a>
+    <a class="app-tab" href="#gallery" data-tab="gallery">
+      <svg aria-hidden="true"><use href="#i-maximize" /></svg>
+      <span>Gallery</span>
+    </a>
+    <button class="app-tab app-tab--book" type="button" data-tab="booking" data-avail>
+      <svg aria-hidden="true"><use href="#i-arrow-right" /></svg>
+      <span>Book</span>
+    </button>
+  </nav>
 
   <a
     class="whatsapp-float"
