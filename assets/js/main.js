@@ -25,6 +25,9 @@
   var introHero = document.getElementById('hero');
   var introDone = false;
   var introTicking = false;
+  var autoScroll = null;
+  var autoRaf = 0;
+  var introTouch = null;
 
   function markIntroDone() {
     if (introDone) return;
@@ -87,18 +90,11 @@
     return smoothIntro((value - from) / (to - from));
   }
 
-  function updateIntro() {
-    introTicking = false;
-    if (!opening || !openingStage || !intro || prefersReducedMotion) {
-      root.classList.remove('is-intro-active');
-      markIntroDone();
-      return;
-    }
+  function easeInOutCubic(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
 
-    var distance = opening.offsetHeight - openingStage.offsetHeight;
-    var y = Math.max(0, window.pageYOffset || window.scrollY || 0);
-    var p = distance > 0 ? Math.min(1, y / distance) : 1;
-
+  function paintIntro(p) {
     intro.style.setProperty('--mist-e', introPhase(0.06, 0.86, p).toFixed(4));
     intro.style.setProperty('--mist-core', (1 - introPhase(0.14, 0.46, p)).toFixed(4));
     intro.style.setProperty('--mist-lift', introPhase(0.14, 0.6, p).toFixed(4));
@@ -113,6 +109,68 @@
     if (introHero && 'inert' in introHero) introHero.inert = active;
   }
 
+  /* ---------------------------
+     One scroll gesture carries the opening all the way in (or back up
+     to the mist), so the scene never rests half-parted. Only real
+     gestures (wheel, touch, keys) drive this — programmatic and anchor
+     scrolling just paints the opening as it passes.
+     --------------------------- */
+
+  function startAutoScroll(to) {
+    if (!opening || !openingStage || !intro || prefersReducedMotion) return;
+    if (autoScroll) return;
+
+    var distance = opening.offsetHeight - openingStage.offsetHeight;
+    var y = Math.max(0, window.pageYOffset || window.scrollY || 0);
+    to = Math.max(0, Math.min(distance, Math.round(to)));
+    if (distance <= 0 || Math.abs(to - y) < 1) return;
+
+    var span = Math.abs(to - y);
+    autoScroll = {
+      from: y,
+      to: to,
+      distance: distance,
+      start: 0,
+      duration: 680 + Math.round(580 * Math.min(1, span / Math.max(1, distance))),
+    };
+    if (autoRaf) cancelAnimationFrame(autoRaf);
+    autoRaf = requestAnimationFrame(stepAutoScroll);
+  }
+
+  function stepAutoScroll(now) {
+    if (!autoScroll) return;
+    var run = autoScroll;
+    if (!run.start) run.start = now;
+    var t = Math.min(1, (now - run.start) / run.duration);
+    var y = run.from + (run.to - run.from) * easeInOutCubic(t);
+
+    window.scrollTo({ top: y, left: 0, behavior: 'instant' });
+    paintIntro(Math.min(1, Math.max(0, y / run.distance)));
+
+    if (t < 1) {
+      autoRaf = requestAnimationFrame(stepAutoScroll);
+      return;
+    }
+
+    autoRaf = 0;
+    autoScroll = null;
+    window.scrollTo({ top: run.to, left: 0, behavior: 'instant' });
+    paintIntro(Math.min(1, Math.max(0, run.to / run.distance)));
+  }
+
+  function updateIntro() {
+    introTicking = false;
+    if (!opening || !openingStage || !intro || prefersReducedMotion) {
+      root.classList.remove('is-intro-active');
+      markIntroDone();
+      return;
+    }
+
+    var distance = opening.offsetHeight - openingStage.offsetHeight;
+    var y = Math.max(0, window.pageYOffset || window.scrollY || 0);
+    paintIntro(distance > 0 ? Math.min(1, y / distance) : 1);
+  }
+
   function onIntroScroll() {
     if (introTicking) return;
     introTicking = true;
@@ -122,6 +180,91 @@
   function refreshIntro() {
     layoutIntro();
     onIntroScroll();
+  }
+
+  function introSuppressed() {
+    if (root.classList.contains('has-avail')) return true;
+    var menu = document.getElementById('mobile-menu');
+    return !!(menu && menu.classList.contains('is-open'));
+  }
+
+  /* Returns true when the gesture is being handled by the opening. */
+  function scrollIntent(direction) {
+    if (prefersReducedMotion || !opening || !openingStage || !intro) return false;
+    if (autoScroll) return true;
+    if (introSuppressed()) return false;
+
+    var distance = opening.offsetHeight - openingStage.offsetHeight;
+    if (distance <= 0) return false;
+    var y = Math.max(0, window.pageYOffset || window.scrollY || 0);
+
+    if (direction > 0) {
+      if (y >= distance - 1) return false;
+      startAutoScroll(distance);
+      return true;
+    }
+
+    if (y <= 0 || y > distance + 1) return false;
+    startAutoScroll(0);
+    return true;
+  }
+
+  function onIntroWheel(event) {
+    if (event.ctrlKey) return;
+    var dy = event.deltaY;
+    if (!dy) return;
+    if (scrollIntent(dy > 0 ? 1 : -1)) event.preventDefault();
+  }
+
+  function onIntroTouchStart(event) {
+    if (prefersReducedMotion || event.touches.length !== 1) {
+      introTouch = null;
+      return;
+    }
+    var touch = event.touches[0];
+    introTouch = { x: touch.clientX, y: touch.clientY };
+  }
+
+  function onIntroTouchMove(event) {
+    if (!introTouch || event.touches.length !== 1) return;
+    var touch = event.touches[0];
+    var dy = touch.clientY - introTouch.y;
+    var dx = touch.clientX - introTouch.x;
+    if (Math.abs(dy) < 8 || Math.abs(dx) > Math.abs(dy)) return;
+
+    /* Swipe up (finger rising) reads on down the page. */
+    if (scrollIntent(dy < 0 ? 1 : -1)) {
+      event.preventDefault();
+      introTouch = null;
+    }
+  }
+
+  function onIntroTouchEnd() {
+    introTouch = null;
+  }
+
+  function onIntroKeydown(event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    var target = event.target;
+    var tag = target && target.tagName ? target.tagName : '';
+    if (
+      tag === 'INPUT' ||
+      tag === 'TEXTAREA' ||
+      tag === 'SELECT' ||
+      (target && target.isContentEditable)
+    ) {
+      return;
+    }
+
+    var key = event.key;
+    var down =
+      key === 'ArrowDown' || key === 'PageDown' || key === ' ' || key === 'Spacebar' || key === 'End';
+    var up = key === 'ArrowUp' || key === 'PageUp' || key === 'Home';
+    if (!down && !up) return;
+    if ((key === ' ' || key === 'Spacebar') && (tag === 'BUTTON' || tag === 'A' || tag === 'SUMMARY')) {
+      return;
+    }
+    if (scrollIntent(down ? 1 : -1)) event.preventDefault();
   }
 
   if (opening && openingStage && intro) {
@@ -134,6 +277,14 @@
     window.addEventListener('load', refreshIntro);
     if ('ResizeObserver' in window) {
       new ResizeObserver(refreshIntro).observe(openingStage);
+    }
+    if (!prefersReducedMotion) {
+      window.addEventListener('wheel', onIntroWheel, { passive: false });
+      window.addEventListener('touchstart', onIntroTouchStart, { passive: true });
+      window.addEventListener('touchmove', onIntroTouchMove, { passive: false });
+      window.addEventListener('touchend', onIntroTouchEnd, { passive: true });
+      window.addEventListener('touchcancel', onIntroTouchEnd, { passive: true });
+      window.addEventListener('keydown', onIntroKeydown);
     }
     updateIntro();
   } else {
