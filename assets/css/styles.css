@@ -2018,7 +2018,6 @@ html.has-js.is-intro-done .hero-enter {
 }
 
 .space-photo {
-  position: relative;
   overflow: hidden;
   background: var(--dark-bg);
 }
@@ -2040,43 +2039,26 @@ html.has-js.is-intro-done .hero-enter {
 }
 
 .space-photo-caption {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 2;
   display: flex;
   align-items: baseline;
   gap: 12px;
-  padding: 64px 28px 20px;
-  background: linear-gradient(
-    180deg,
-    rgba(6, 58, 54, 0) 0%,
-    rgba(6, 58, 54, 0.6) 44%,
-    rgba(6, 58, 54, 0.92) 100%
-  );
-  color: var(--dark-ink);
-  font-family: var(--serif);
-  font-size: 17px;
-  font-style: italic;
-  line-height: 1.4;
-  letter-spacing: 0.005em;
-  text-wrap: pretty;
+  padding: 12px 24px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-secondary);
+  font-size: 13.5px;
 }
 
 .space-photo-idx {
-  flex: none;
-  color: var(--accent-on-dark);
+  color: var(--accent);
   font-family: var(--mono);
-  font-size: 10.5px;
-  font-style: normal;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.12em;
   font-variant-numeric: tabular-nums;
 }
 
 .space-detail {
-  padding: 34px 34px 30px;
+  padding: 28px;
   transition:
     opacity 220ms var(--ease),
     transform 220ms var(--ease);
@@ -2088,56 +2070,31 @@ html.has-js.is-intro-done .hero-enter {
 }
 
 .space-detail-head .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 12px;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--accent);
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.space-detail-head .eyebrow::before {
-  content: "";
-  flex: none;
-  width: 16px;
-  height: 2px;
-  border-radius: 999px;
-  background: var(--marigold);
+  margin-bottom: 4px;
 }
 
 .space-detail-head h3 {
   font-family: var(--serif);
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 1.15;
+  line-height: 1.18;
 }
 
 .space-description {
-  max-width: 58ch;
-  margin-top: 14px;
+  margin-top: 12px;
   color: var(--ink-secondary);
-  font-size: 15px;
-  line-height: 1.78;
-  text-wrap: pretty;
+  line-height: 1.7;
 }
 
 .spec-line {
-  margin-top: 24px;
-  padding: 0;
-  color: var(--ink-secondary);
+  margin-top: 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
   font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.015em;
-  line-height: 1.75;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -2169,8 +2126,8 @@ html.has-js.is-intro-done .hero-enter {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 22px;
-  padding-top: 18px;
+  margin-top: 24px;
+  padding-top: 20px;
   border-top: 1px solid var(--hairline);
 }
 
@@ -5144,49 +5101,16 @@ html.has-js.is-intro-done .hero-enter {
   }
 
   .space-photo-caption {
-    gap: 9px;
-    padding: 48px 16px 14px;
-    font-size: 14.5px;
-    line-height: 1.42;
-  }
-
-  .space-photo-idx {
-    font-size: 9.5px;
+    padding: 10px 16px;
+    font-size: 13px;
   }
 
   .space-detail {
-    padding: 24px 20px 22px;
-  }
-
-  .space-detail-head .eyebrow {
-    gap: 7px;
-    margin-bottom: 10px;
-    font-size: 9.5px;
-  }
-
-  .space-detail-head .eyebrow::before {
-    width: 13px;
+    padding: 20px 16px;
   }
 
   .space-detail-head h3 {
-    font-size: 27px;
-  }
-
-  .space-description {
-    margin-top: 11px;
-    font-size: 14.5px;
-    line-height: 1.7;
-  }
-
-  .spec-line {
-    margin-top: 18px;
-    font-size: 10.5px;
-    line-height: 1.7;
-  }
-
-  .space-foot {
-    margin-top: 18px;
-    padding-top: 16px;
+    font-size: 24px;
   }
 
   .amenity-ledger,
