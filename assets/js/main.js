@@ -2504,19 +2504,28 @@
 
   function buildMessage(enquiry) {
     var lines = [
-      'Hello Grace Wood Service Villa, I would like to request a booking.',
+      'Hello Grace Wood Service Villa,',
       '',
-      'Name: ' + enquiry.name,
-      'Phone: ' + enquiry.phone,
-      'Package: ' + enquiry.packageName + ' (' + formatINR(enquiry.packagePrice) + ')',
-      'Check-in: ' + prettyDate(enquiry.checkin),
-      'Check-out: ' + prettyDate(enquiry.checkout),
-      'Members: ' + enquiry.members,
-      'Nights: ' + enquiry.nights,
-      'Estimated total: ' + formatINR(enquiry.total),
+      'I would like to request a stay. Here are my details:',
+      '',
     ];
-    if (enquiry.notes) lines.push('Notes: ' + enquiry.notes);
-    lines.push('', 'Could you please confirm availability?');
+    if (enquiry.name) lines.push('• Name: ' + enquiry.name);
+    if (enquiry.phone) lines.push('• Phone / WhatsApp: ' + enquiry.phone);
+    lines.push(
+      '• Package: ' + enquiry.packageName + ' (' + formatINR(enquiry.packagePrice) + ' flat package)',
+      '• Check-in: ' + prettyDate(enquiry.checkin),
+      '• Check-out: ' + prettyDate(enquiry.checkout),
+      '• Stay: ' + nightLabel(enquiry.nights) + ' · ' + memberLabel(enquiry.members),
+      '• Estimated package total: ' + formatINR(enquiry.total)
+    );
+    if (enquiry.notes) lines.push('• Notes: ' + enquiry.notes);
+    if (enquiry.ref) lines.push('• Reference: ' + enquiry.ref);
+    lines.push(
+      '',
+      'This is a booking request, not a confirmed reservation, and no payment has been made. A real host from your team will personally read this and reply on WhatsApp to confirm availability and the final details.',
+      '',
+      'Thank you — I look forward to hearing from you.'
+    );
     return lines.join('\n');
   }
 
@@ -2562,6 +2571,7 @@
 
       var enquiry = collectEnquiry();
       var ref = 'GW-' + Date.now().toString(36).slice(-6).toUpperCase();
+      enquiry.ref = ref;
 
       try {
         var saved = JSON.parse(localStorage.getItem('gracewood_enquiries') || '[]');
@@ -2575,7 +2585,7 @@
         confirmationCopy.textContent =
           'Thank you, ' + enquiry.name + '. Your ' + enquiry.packageName + ' request for ' +
           memberLabel(enquiry.members) + ' from ' + prettyDate(enquiry.checkin) +
-          ' to ' + prettyDate(enquiry.checkout) + ' is ready. Send it to the host on WhatsApp and we will confirm availability.';
+          ' to ' + prettyDate(enquiry.checkout) + ' is ready. Send it on WhatsApp and a real host from our team will reply to confirm availability.';
       }
       if (confirmationRef) confirmationRef.textContent = 'Reference: ' + ref;
       if (confirmationWhatsApp) {
@@ -2671,18 +2681,33 @@
 
   function availMessage(nights) {
     var pkg = availPackage();
-    return [
-      'Hello Grace Wood Service Villa, I would like to check availability.',
+    var lines = [
+      'Hello Grace Wood Service Villa,',
       '',
-      'Package: ' + pkg.name + ' (' + formatINR(pkg.price) + ')',
-      'Check-in: ' + prettyDate(availCheckin ? availCheckin.value : ''),
-      'Check-out: ' + prettyDate(availCheckout ? availCheckout.value : ''),
-      'Members: ' + availGuests,
-      'Nights: ' + nights,
-      'Estimated total: ' + formatINR(pkg.price),
+      'I would like to check availability for a stay. Here are my details:',
       '',
-      'Could you please confirm availability?',
-    ].join('\n');
+      '• Package: ' + pkg.name + ' (' + formatINR(pkg.price) + ' flat package)',
+    ];
+    if (nights > 0) {
+      lines.push(
+        '• Check-in: ' + prettyDate(availCheckin ? availCheckin.value : ''),
+        '• Check-out: ' + prettyDate(availCheckout ? availCheckout.value : ''),
+        '• Stay: ' + nightLabel(nights) + ' · ' + memberLabel(availGuests)
+      );
+    } else {
+      lines.push('• Guests: ' + memberLabel(availGuests));
+    }
+    lines.push(
+      '• Estimated package total: ' + formatINR(pkg.price),
+      '',
+      'This is an availability enquiry, not a confirmed booking, and no payment has been made. ' +
+        (nights > 0
+          ? 'A real host from your team will personally read this and reply on WhatsApp to confirm availability and help with the booking.'
+          : 'I am still choosing dates — a real host from your team will personally read this and reply on WhatsApp to help me plan the stay.'),
+      '',
+      'Thank you — I look forward to hearing from you.'
+    );
+    return lines.join('\n');
   }
 
   function updateAvail() {
@@ -2700,10 +2725,7 @@
     if (availGuestsEl) availGuestsEl.textContent = memberLabel(availGuests);
     if (availTotal) availTotal.textContent = formatINR(pkg.price);
     if (availWa) {
-      availWa.href = nights > 0
-        ? whatsappLink(availMessage(nights))
-        : 'https://wa.me/' + WHATSAPP_NUMBER +
-          '?text=' + encodeURIComponent('Hello Grace Wood Service Villa, I would like to check availability.');
+      availWa.href = whatsappLink(availMessage(nights));
     }
   }
 
