@@ -2923,6 +2923,780 @@ html.has-js.is-intro-done .hero-enter {
   }
 }
 
+/* Date range picker — a two-step calendar that replaces the cramped
+   native date fields with a friendly teal-and-marigold planner. The
+   native inputs stay in the fields as value holders and no-JS fallback. */
+.field .date-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.date-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.date-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 58px;
+  padding: 9px 9px 9px 11px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.78), transparent 56%),
+    var(--bg-elevated);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease),
+    box-shadow 220ms var(--ease),
+    transform var(--dur-fast) var(--ease);
+}
+
+.date-trigger:hover {
+  border-color: var(--ink-muted);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), transparent 56%),
+    var(--bg-elevated);
+}
+
+.date-trigger:hover .date-trigger-icon {
+  background: var(--marigold-soft);
+}
+
+.date-trigger:active {
+  transform: scale(0.994);
+}
+
+.date-trigger:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow:
+    0 0 0 3px rgba(245, 184, 61, 0.46),
+    0 10px 24px rgba(6, 58, 54, 0.12);
+}
+
+.date-picker.is-active .date-trigger {
+  border-color: var(--teal);
+  background: var(--bg-elevated);
+  box-shadow:
+    0 0 0 3px rgba(11, 79, 74, 0.12),
+    0 12px 28px rgba(6, 58, 54, 0.14);
+}
+
+.date-picker.is-active.date-picker-out .date-trigger {
+  border-color: var(--marigold);
+  box-shadow:
+    0 0 0 3px rgba(245, 184, 61, 0.26),
+    0 12px 28px rgba(6, 58, 54, 0.14);
+}
+
+.date-trigger-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--bg-recessed);
+  color: var(--teal);
+  box-shadow: inset 0 0 0 1px rgba(11, 79, 74, 0.1);
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.date-trigger-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.date-picker-in .date-trigger-icon {
+  background: rgba(11, 79, 74, 0.1);
+  color: var(--teal);
+  box-shadow: inset 0 0 0 1px rgba(11, 79, 74, 0.18);
+}
+
+.date-picker-out .date-trigger-icon {
+  background: var(--marigold-soft);
+  color: var(--teal-deep);
+  box-shadow: inset 0 0 0 1px rgba(245, 184, 61, 0.6);
+}
+
+.date-picker.is-active .date-trigger-icon {
+  background: var(--marigold);
+  color: var(--teal-deep);
+  box-shadow:
+    inset 0 0 0 1px rgba(6, 58, 54, 0.1),
+    0 4px 10px rgba(245, 184, 61, 0.3);
+}
+
+.date-picker.is-active.date-picker-in .date-trigger-icon {
+  background: var(--teal);
+  color: var(--marigold);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 4px 10px rgba(11, 79, 74, 0.28);
+}
+
+.date-trigger-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.date-trigger-value {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-trigger-sub {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-trigger-knob {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--bg-recessed);
+  color: var(--teal);
+  box-shadow: inset 0 0 0 1px rgba(11, 79, 74, 0.1);
+  transition:
+    background-color 200ms var(--ease),
+    color 200ms var(--ease),
+    box-shadow 200ms var(--ease);
+}
+
+.date-trigger-knob svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 280ms var(--ease);
+}
+
+.date-picker.is-active .date-trigger-knob {
+  background: var(--teal);
+  color: var(--marigold);
+  box-shadow: 0 4px 10px rgba(11, 79, 74, 0.22);
+}
+
+.date-picker.is-active .date-trigger-knob svg {
+  transform: rotate(180deg);
+}
+
+.date-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1700;
+  width: 340px;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 22px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  box-shadow:
+    0 26px 60px rgba(6, 58, 54, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px) scale(0.985);
+  transform-origin: top center;
+  transition:
+    opacity 180ms var(--ease),
+    transform 280ms var(--ease),
+    visibility 0s linear 280ms;
+}
+
+.date-popup[data-placement="top"] {
+  transform: translateY(6px) scale(0.985);
+  transform-origin: bottom center;
+}
+
+.date-popup.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition-delay: 0s;
+}
+
+.date-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.date-popup-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.date-popup-step {
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.date-popup-month {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.date-popup-nav {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+
+.date-nav-today {
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--teal);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease);
+}
+
+.date-nav-today:hover {
+  border-color: var(--teal);
+  background: var(--marigold-soft);
+}
+
+.date-nav-today:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(245, 184, 61, 0.46);
+}
+
+.date-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    opacity 150ms var(--ease);
+}
+
+.date-nav-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.date-nav-btn:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: var(--bg-elevated);
+}
+
+.date-nav-btn:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(245, 184, 61, 0.46);
+}
+
+.date-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+.date-cal-weekdays span {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.date-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.date-day-pad {
+  height: 38px;
+}
+
+.date-day {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    color 140ms var(--ease),
+    box-shadow 140ms var(--ease),
+    transform 140ms var(--ease);
+}
+
+.date-day:hover:not(:disabled) {
+  border-color: var(--hairline-strong);
+  background: var(--bg);
+}
+
+.date-day:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.date-day:focus-visible {
+  outline: none;
+  z-index: 1;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(245, 184, 61, 0.5);
+}
+
+.date-day:disabled {
+  color: rgba(14, 59, 56, 0.25);
+  cursor: not-allowed;
+}
+
+.date-day.is-today::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--marigold);
+  transform: translateX(-50%);
+}
+
+.date-day.is-preview {
+  border-color: rgba(245, 184, 61, 0.55);
+  border-style: dashed;
+  background: rgba(245, 184, 61, 0.14);
+  color: var(--teal);
+}
+
+.date-day.is-preview-end,
+.date-day.is-preview-end:hover:not(:disabled) {
+  border-color: var(--marigold);
+  border-style: dashed;
+  background: rgba(245, 184, 61, 0.34);
+  color: var(--teal-deep);
+  box-shadow: inset 0 0 0 1px rgba(245, 184, 61, 0.45);
+}
+
+.date-popup.is-previewing .date-day.is-end:not(.is-start):not(.is-preview-end) {
+  border-color: rgba(245, 184, 61, 0.5);
+  border-style: dashed;
+  background: rgba(245, 184, 61, 0.16);
+  color: var(--teal-deep);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.date-day.is-in-range {
+  border-color: transparent;
+  border-radius: 9px;
+  background: rgba(245, 184, 61, 0.16);
+  color: var(--teal-deep);
+}
+
+.date-day.is-in-range:hover:not(:disabled) {
+  border-color: rgba(245, 184, 61, 0.4);
+  background: rgba(245, 184, 61, 0.3);
+  color: var(--teal-deep);
+}
+
+.date-day-num {
+  line-height: 1.05;
+}
+
+.date-day.is-start,
+.date-day.is-end,
+.date-day.is-preview-end {
+  flex-direction: column;
+  gap: 1px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.date-day.is-start {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fffaf0;
+  box-shadow: 0 5px 12px rgba(6, 58, 54, 0.22);
+}
+
+.date-day.is-start:hover:not(:disabled) {
+  border-color: var(--teal-deep);
+  background: var(--teal-deep);
+  color: #fffaf0;
+}
+
+.date-day.is-end {
+  border-color: var(--marigold);
+  background: var(--marigold);
+  color: var(--teal-deep);
+  box-shadow: 0 5px 12px rgba(245, 184, 61, 0.32);
+}
+
+.date-day.is-end:hover:not(:disabled) {
+  border-color: #e3a52c;
+  background: #ffc95c;
+  color: var(--teal-deep);
+}
+
+.date-day-tag {
+  font-family: var(--mono);
+  font-size: 7px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.date-day.is-start .date-day-tag {
+  color: var(--marigold);
+}
+
+.date-day.is-end .date-day-tag,
+.date-day.is-preview-end .date-day-tag {
+  color: rgba(6, 58, 54, 0.72);
+}
+
+.date-day-tag:empty {
+  display: none;
+}
+
+.date-day.is-start::after {
+  background: var(--marigold);
+}
+
+.date-day.is-end::after {
+  background: var(--teal-deep);
+}
+
+.date-popup-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(11, 79, 74, 0.18);
+}
+
+.date-popup-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.date-popup-range {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-status-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.date-status-pill.is-in {
+  border-color: rgba(11, 79, 74, 0.24);
+  background: rgba(11, 79, 74, 0.1);
+  color: var(--teal-deep);
+}
+
+.date-status-pill.is-out {
+  border-color: rgba(245, 184, 61, 0.62);
+  background: var(--marigold-soft);
+  color: var(--teal-deep);
+}
+
+.date-status-pill.is-out.is-preview {
+  border-style: dashed;
+  background: rgba(245, 184, 61, 0.2);
+}
+
+.date-status-pill.is-empty {
+  border-style: dashed;
+  border-color: var(--hairline-strong);
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
+.date-status-pill-label {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.date-status-pill.is-in .date-status-pill-label {
+  color: var(--teal);
+}
+
+.date-status-pill.is-out .date-status-pill-label {
+  color: #8a5b00;
+}
+
+.date-status-pill.is-empty .date-status-pill-label {
+  color: var(--ink-muted);
+}
+
+.date-status-arrow {
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.date-popup-nights {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-recessed);
+  color: var(--teal);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.date-popup-nights:empty {
+  display: none;
+}
+
+.date-quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-quick-label {
+  margin-right: auto;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.date-chip {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease),
+    border-color 150ms var(--ease),
+    color 150ms var(--ease),
+    transform 150ms var(--ease);
+}
+
+.date-chip:hover:not(:disabled) {
+  border-color: var(--teal);
+  background: var(--marigold-soft);
+  color: var(--teal-deep);
+}
+
+.date-chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.date-chip:focus-visible {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(245, 184, 61, 0.46);
+}
+
+.date-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (max-width: 420px) {
+  .date-trigger {
+    gap: 7px;
+    padding: 8px 8px 8px 9px;
+  }
+
+  .date-trigger-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+  }
+
+  .date-trigger-icon svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .date-trigger-value {
+    font-size: 12.5px;
+  }
+
+  .date-trigger-sub {
+    font-size: 10.5px;
+  }
+
+  .date-trigger-knob {
+    width: 22px;
+    height: 22px;
+  }
+
+  .date-trigger-knob svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .date-popup {
+    padding: 12px;
+    border-radius: 20px;
+  }
+
+  .date-popup-step {
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .date-popup-status {
+    gap: 4px;
+  }
+
+  .date-status-pill {
+    gap: 3px;
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  .date-day,
+  .date-day-pad {
+    height: 37px;
+  }
+
+  .date-day-tag {
+    font-size: 6.5px;
+  }
+}
+
 .stepper {
   display: flex;
   align-items: center;

@@ -1036,16 +1036,30 @@ html.has-js .step-card.is-visible .step-num {
   .package-trigger-knob svg,
   .package-option,
   .package-option-mark,
-  .package-popup {
+  .package-popup,
+  .date-trigger,
+  .date-trigger-icon,
+  .date-trigger-knob,
+  .date-trigger-knob svg,
+  .date-nav-today,
+  .date-nav-btn,
+  .date-day,
+  .date-chip,
+  .date-popup {
     transition: none;
   }
 
-  .package-trigger:active {
+  .package-trigger:active,
+  .date-trigger:active,
+  .date-day:active:not(:disabled),
+  .date-chip:active:not(:disabled) {
     transform: none;
   }
 
   .package-popup,
-  .package-popup[data-placement="top"] {
+  .package-popup[data-placement="top"],
+  .date-popup,
+  .date-popup[data-placement="top"] {
     transform: none;
   }
 }

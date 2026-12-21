@@ -740,6 +740,925 @@
   }
 
   /* ------------------------------------------------------------
+     Date range picker
+     Replaces the browser's cramped date inputs with a friendly
+     two-step calendar: pick check-in, then check-out. The native
+     inputs stay in the form as value holders and no-JS fallback.
+     ------------------------------------------------------------ */
+
+  function weekdayName(date, style) {
+    return date.toLocaleDateString('en-IN', { weekday: style || 'long' });
+  }
+
+  function monthLabel(date) {
+    return date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  }
+
+  function fullDateLabel(date) {
+    return date.toLocaleDateString('en-IN', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
+
+  function shortDateLabel(date, withYear) {
+    var options = { day: 'numeric', month: 'short' };
+    if (withYear) options.year = 'numeric';
+    return date.toLocaleDateString('en-IN', options);
+  }
+
+  function initDateRange(checkinInput, checkoutInput) {
+    if (!checkinInput || !checkoutInput) return null;
+    if (checkinInput._dateRange) return checkinInput._dateRange;
+
+    var popupId = (checkinInput.id || 'dates') + '-date-popup';
+    var todayIso = toISODate(new Date());
+    var currentYear = new Date().getFullYear();
+
+    function buildTrigger(input, which) {
+      var field = input.closest ? input.closest('.field') : input.parentNode;
+      if (!field) return null;
+      var label = field.querySelector('label');
+      var picker = document.createElement('div');
+      picker.className = 'date-picker ' + (which === 'in' ? 'date-picker-in' : 'date-picker-out');
+
+      var trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'date-trigger';
+      trigger.id = (input.id || 'date') + '-trigger';
+      trigger.setAttribute('aria-haspopup', 'dialog');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-controls', popupId);
+
+      var icon = document.createElement('span');
+      icon.className = 'date-trigger-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = '<svg><use href="#i-calendar" /></svg>';
+
+      var text = document.createElement('span');
+      text.className = 'date-trigger-text';
+      var valueEl = document.createElement('span');
+      valueEl.className = 'date-trigger-value';
+      var subEl = document.createElement('span');
+      subEl.className = 'date-trigger-sub';
+      text.appendChild(valueEl);
+      text.appendChild(subEl);
+
+      var knob = document.createElement('span');
+      knob.className = 'date-trigger-knob';
+      knob.setAttribute('aria-hidden', 'true');
+      knob.innerHTML = '<svg><use href="#i-chevron-down" /></svg>';
+
+      trigger.appendChild(icon);
+      trigger.appendChild(text);
+      trigger.appendChild(knob);
+
+      input.parentNode.insertBefore(picker, input);
+      picker.appendChild(trigger);
+      picker.appendChild(input);
+      input.classList.add('date-native');
+      input.tabIndex = -1;
+      input.setAttribute('aria-hidden', 'true');
+
+      if (label) {
+        label.addEventListener('click', function (event) {
+          event.preventDefault();
+          trigger.focus();
+        });
+      }
+
+      return {
+        field: field,
+        picker: picker,
+        trigger: trigger,
+        valueEl: valueEl,
+        subEl: subEl,
+        labelText: label ? label.textContent.trim() : (which === 'in' ? 'Check in' : 'Check out'),
+      };
+    }
+
+    var checkinMeta = buildTrigger(checkinInput, 'in');
+    var checkoutMeta = buildTrigger(checkoutInput, 'out');
+    if (!checkinMeta || !checkoutMeta) return null;
+
+    var checkinTrigger = checkinMeta.trigger;
+    var checkoutTrigger = checkoutMeta.trigger;
+    var checkinPicker = checkinMeta.picker;
+    var checkoutPicker = checkoutMeta.picker;
+
+    /* Popup shell */
+    var popup = document.createElement('div');
+    popup.className = 'date-popup';
+    popup.id = popupId;
+    popup.setAttribute('role', 'dialog');
+    popup.setAttribute('aria-modal', 'false');
+    popup.setAttribute('aria-hidden', 'true');
+    popup.setAttribute('aria-label', 'Choose check-in date');
+
+    var head = document.createElement('div');
+    head.className = 'date-popup-head';
+    var heading = document.createElement('div');
+    heading.className = 'date-popup-heading';
+    var stepEl = document.createElement('span');
+    stepEl.className = 'date-popup-step';
+    stepEl.textContent = 'Step 1 of 2 · Check-in';
+    var monthEl = document.createElement('strong');
+    monthEl.className = 'date-popup-month';
+    monthEl.setAttribute('aria-live', 'polite');
+    heading.appendChild(stepEl);
+    heading.appendChild(monthEl);
+
+    var nav = document.createElement('div');
+    nav.className = 'date-popup-nav';
+    var todayBtn = document.createElement('button');
+    todayBtn.type = 'button';
+    todayBtn.className = 'date-nav-today';
+    todayBtn.textContent = 'Today';
+    todayBtn.setAttribute('aria-label', 'Go to today');
+    var prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'date-nav-btn';
+    prevBtn.setAttribute('aria-label', 'Previous month');
+    prevBtn.innerHTML = '<svg><use href="#i-chevron-left" /></svg>';
+    var nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'date-nav-btn';
+    nextBtn.setAttribute('aria-label', 'Next month');
+    nextBtn.innerHTML = '<svg><use href="#i-chevron-right" /></svg>';
+    nav.appendChild(todayBtn);
+    nav.appendChild(prevBtn);
+    nav.appendChild(nextBtn);
+    head.appendChild(heading);
+    head.appendChild(nav);
+
+    var calendar = document.createElement('div');
+    calendar.className = 'date-cal';
+    var weekdays = document.createElement('div');
+    weekdays.className = 'date-cal-weekdays';
+    weekdays.setAttribute('aria-hidden', 'true');
+    ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].forEach(function (name) {
+      var wd = document.createElement('span');
+      wd.textContent = name;
+      weekdays.appendChild(wd);
+    });
+    var grid = document.createElement('div');
+    grid.className = 'date-cal-grid';
+    calendar.appendChild(weekdays);
+    calendar.appendChild(grid);
+
+    var foot = document.createElement('div');
+    foot.className = 'date-popup-foot';
+    var status = document.createElement('div');
+    status.className = 'date-popup-status';
+    var rangeEl = document.createElement('span');
+    rangeEl.className = 'date-popup-range';
+    var inPill = document.createElement('span');
+    inPill.className = 'date-status-pill is-in';
+    var inPillLabel = document.createElement('span');
+    inPillLabel.className = 'date-status-pill-label';
+    inPillLabel.textContent = 'In';
+    var inPillValue = document.createElement('span');
+    inPillValue.className = 'date-status-pill-value';
+    inPill.appendChild(inPillLabel);
+    inPill.appendChild(document.createTextNode(' '));
+    inPill.appendChild(inPillValue);
+    var rangeArrow = document.createElement('span');
+    rangeArrow.className = 'date-status-arrow';
+    rangeArrow.setAttribute('aria-hidden', 'true');
+    rangeArrow.textContent = '→';
+    var outPill = document.createElement('span');
+    outPill.className = 'date-status-pill is-out';
+    var outPillLabel = document.createElement('span');
+    outPillLabel.className = 'date-status-pill-label';
+    outPillLabel.textContent = 'Out';
+    var outPillValue = document.createElement('span');
+    outPillValue.className = 'date-status-pill-value';
+    outPill.appendChild(outPillLabel);
+    outPill.appendChild(document.createTextNode(' '));
+    outPill.appendChild(outPillValue);
+    rangeEl.appendChild(inPill);
+    rangeEl.appendChild(rangeArrow);
+    rangeEl.appendChild(outPill);
+    var nightsEl = document.createElement('span');
+    nightsEl.className = 'date-popup-nights';
+    status.appendChild(rangeEl);
+    status.appendChild(nightsEl);
+
+    var quick = document.createElement('div');
+    quick.className = 'date-quick';
+    quick.setAttribute('role', 'group');
+    quick.setAttribute('aria-label', 'Quick stay length');
+    var quickLabel = document.createElement('span');
+    quickLabel.className = 'date-quick-label';
+    quickLabel.textContent = 'Quick stay';
+    quick.appendChild(quickLabel);
+    var quickBtns = [];
+    [2, 3, 5].forEach(function (nights) {
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'date-chip';
+      chip.textContent = nightLabel(nights);
+      chip.setAttribute('data-nights', String(nights));
+      chip.setAttribute('aria-label', 'Set check-out ' + nightLabel(nights) + ' after check-in');
+      quick.appendChild(chip);
+      quickBtns.push(chip);
+    });
+    foot.appendChild(status);
+    foot.appendChild(quick);
+
+    popup.appendChild(head);
+    popup.appendChild(calendar);
+    popup.appendChild(foot);
+    document.body.appendChild(popup);
+
+    var isOpen = false;
+    var mode = 'in';
+    var viewYear = currentYear;
+    var viewMonth = new Date().getMonth();
+    var anchorTrigger = checkinTrigger;
+    var activeTrigger = checkinTrigger;
+    var focusIso = '';
+    var previewIso = '';
+    var hideTimer = 0;
+    var repositionFrame = 0;
+    var internalChange = false;
+
+    function minIsoForMode() {
+      if (mode === 'out') {
+        var start = parseDate(checkinInput.value);
+        var next = start ? toISODate(addDays(start, 1)) : '';
+        var stored = checkoutInput.min || '';
+        if (next && stored) return next > stored ? next : stored;
+        return next || stored || todayIso;
+      }
+      return checkinInput.min || todayIso;
+    }
+
+    function isSelectable(iso) {
+      if (!iso) return false;
+      if (iso < minIsoForMode()) return false;
+      if (mode === 'out' && checkinInput.value && iso <= checkinInput.value) return false;
+      return true;
+    }
+
+    function defaultViewForMode() {
+      var target = parseDate(mode === 'out' ? checkoutInput.value : checkinInput.value);
+      if (!target) target = parseDate(checkinInput.value) || parseDate(todayIso);
+      var minDate = parseDate(minIsoForMode()) || parseDate(todayIso);
+      if (target && minDate && target < minDate) target = minDate;
+      if (!target) target = new Date();
+      return target;
+    }
+
+    function refreshTriggers() {
+      var inDate = parseDate(checkinInput.value);
+      var outDate = parseDate(checkoutInput.value);
+      var nights = nightsBetween(checkinInput.value, checkoutInput.value);
+
+      if (inDate) {
+        checkinMeta.valueEl.textContent = prettyDate(checkinInput.value);
+        checkinMeta.subEl.textContent = weekdayName(inDate, 'short');
+        checkinTrigger.setAttribute(
+          'aria-label',
+          checkinMeta.labelText + ': ' + fullDateLabel(inDate) + '. Change check-in date.'
+        );
+      } else {
+        checkinMeta.valueEl.textContent = 'Select date';
+        checkinMeta.subEl.textContent = 'Choose a day';
+        checkinTrigger.setAttribute('aria-label', checkinMeta.labelText + ': not selected. Choose check-in date.');
+      }
+
+      if (outDate) {
+        checkoutMeta.valueEl.textContent = prettyDate(checkoutInput.value);
+        checkoutMeta.subEl.textContent =
+          weekdayName(outDate, 'short') + (nights > 0 ? ' · ' + nightLabel(nights) : '');
+        checkoutTrigger.setAttribute(
+          'aria-label',
+          checkoutMeta.labelText + ': ' + fullDateLabel(outDate) +
+            (nights > 0 ? ', ' + nightLabel(nights) : '') + '. Change check-out date.'
+        );
+      } else {
+        checkoutMeta.valueEl.textContent = 'Select date';
+        checkoutMeta.subEl.textContent = 'Choose a day';
+        checkoutTrigger.setAttribute('aria-label', checkoutMeta.labelText + ': not selected. Choose check-out date.');
+      }
+    }
+
+    function syncActiveTrigger() {
+      [checkinMeta, checkoutMeta].forEach(function (meta) {
+        var on = isOpen && meta.trigger === activeTrigger;
+        meta.picker.classList.toggle('is-active', on);
+        meta.trigger.setAttribute('aria-expanded', on ? 'true' : 'false');
+      });
+    }
+
+    function updateStatus() {
+      var inDate = parseDate(checkinInput.value);
+      var outDate = parseDate(checkoutInput.value);
+      var endDate = outDate;
+      var nights = nightsBetween(checkinInput.value, checkoutInput.value);
+      var previewing = false;
+
+      if (mode === 'out' && inDate && previewIso) {
+        var previewDate = parseDate(previewIso);
+        if (previewDate && previewDate > inDate) {
+          endDate = previewDate;
+          nights = nightsBetween(checkinInput.value, previewIso);
+          previewing = true;
+        }
+      }
+
+      var crossYear = !!(inDate && endDate && inDate.getFullYear() !== endDate.getFullYear());
+      inPillValue.textContent = inDate ? shortDateLabel(inDate, crossYear) : 'Pick date';
+      inPill.classList.toggle('is-empty', !inDate);
+
+      if (endDate) {
+        outPillValue.textContent = shortDateLabel(endDate, crossYear);
+        outPill.classList.remove('is-empty');
+        outPill.classList.toggle('is-preview', previewing);
+      } else {
+        outPillValue.textContent = 'Add date';
+        outPill.classList.add('is-empty');
+        outPill.classList.remove('is-preview');
+      }
+
+      nightsEl.textContent = inDate && endDate ? nightLabel(nights) : '';
+    }
+
+    function updatePreview() {
+      var startIso = checkinInput.value;
+      var checkoutIso = checkoutInput.value;
+      var previewActive = !!(mode === 'out' && previewIso && previewIso > startIso);
+      popup.classList.toggle('is-previewing', previewActive);
+
+      Array.prototype.forEach.call(grid.querySelectorAll('.date-day'), function (btn) {
+        var iso = btn.getAttribute('data-date');
+        var disabled = btn.disabled;
+        var inBetween = previewActive && iso > startIso && iso < previewIso && !disabled;
+        var previewEnd = previewActive && iso === previewIso && !disabled;
+        btn.classList.toggle('is-preview', !!inBetween);
+        btn.classList.toggle('is-preview-end', !!previewEnd);
+        var tag = btn.querySelector('.date-day-tag');
+        if (tag) {
+          var tagText = '';
+          if (iso === startIso) tagText = 'In';
+          else if (previewEnd) tagText = 'Out';
+          else if (iso === checkoutIso && !previewActive) tagText = 'Out';
+          if (tag.textContent !== tagText) tag.textContent = tagText;
+        }
+      });
+      updateStatus();
+    }
+
+    function clearPreview() {
+      previewIso = '';
+      updatePreview();
+    }
+
+    function renderCalendar() {
+      previewIso = '';
+      popup.classList.remove('is-previewing');
+      var monthDate = new Date(viewYear, viewMonth, 1);
+      monthEl.textContent = monthLabel(monthDate);
+      stepEl.textContent = mode === 'out' ? 'Step 2 of 2 · Check-out' : 'Step 1 of 2 · Check-in';
+      popup.setAttribute('aria-label', mode === 'out' ? 'Choose check-out date' : 'Choose check-in date');
+
+      var minDate = parseDate(minIsoForMode()) || parseDate(todayIso);
+      var minMonthIndex = minDate ? minDate.getFullYear() * 12 + minDate.getMonth() : 0;
+      prevBtn.disabled = viewYear * 12 + viewMonth <= minMonthIndex;
+
+      updateStatus();
+      var inDate = parseDate(checkinInput.value);
+      quickBtns.forEach(function (chip) {
+        chip.disabled = !inDate;
+      });
+
+      var checkinIso = checkinInput.value || '';
+      var checkoutIso = checkoutInput.value || '';
+      var offset = (monthDate.getDay() + 6) % 7;
+      var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      var inView = function (iso) {
+        var d = parseDate(iso);
+        return d && d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+      };
+      var roving = '';
+      if (focusIso && inView(focusIso) && isSelectable(focusIso)) roving = focusIso;
+      if (!roving) {
+        var preferred = mode === 'out' ? checkoutIso : checkinIso;
+        if (preferred && inView(preferred) && isSelectable(preferred)) roving = preferred;
+      }
+      if (!roving) {
+        for (var candidateDay = 1; candidateDay <= daysInMonth; candidateDay += 1) {
+          var candidateIso = toISODate(new Date(viewYear, viewMonth, candidateDay));
+          if (isSelectable(candidateIso)) {
+            roving = candidateIso;
+            break;
+          }
+        }
+      }
+
+      grid.innerHTML = '';
+      var pad;
+      for (pad = 0; pad < offset; pad += 1) {
+        var leadPad = document.createElement('span');
+        leadPad.className = 'date-day-pad';
+        leadPad.setAttribute('aria-hidden', 'true');
+        grid.appendChild(leadPad);
+      }
+
+      for (var day = 1; day <= daysInMonth; day += 1) {
+        var dayDate = new Date(viewYear, viewMonth, day);
+        var iso = toISODate(dayDate);
+        var selectable = isSelectable(iso);
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'date-day';
+        btn.setAttribute('data-date', iso);
+        btn.disabled = !selectable;
+        btn.tabIndex = roving === iso && selectable ? 0 : -1;
+
+        var labelExtra = '';
+        if (iso === checkinIso) {
+          btn.classList.add('is-start');
+          labelExtra = 'check-in';
+        } else if (iso === checkoutIso) {
+          btn.classList.add('is-end');
+          labelExtra = 'check-out';
+        } else if (mode === 'out' && checkinIso && checkoutIso && iso > checkinIso && iso < checkoutIso) {
+          btn.classList.add('is-in-range');
+          labelExtra = 'within stay';
+        }
+        if (iso === todayIso) {
+          btn.classList.add('is-today');
+          btn.setAttribute('aria-current', 'date');
+        }
+        btn.setAttribute(
+          'aria-label',
+          fullDateLabel(dayDate) + (labelExtra ? ', ' + labelExtra : '')
+        );
+        var num = document.createElement('span');
+        num.className = 'date-day-num';
+        num.textContent = String(day);
+        btn.appendChild(num);
+        var tag = document.createElement('span');
+        tag.className = 'date-day-tag';
+        tag.setAttribute('aria-hidden', 'true');
+        if (labelExtra === 'check-in') tag.textContent = 'In';
+        else if (labelExtra === 'check-out') tag.textContent = 'Out';
+        btn.appendChild(tag);
+        grid.appendChild(btn);
+      }
+
+      var cells = offset + daysInMonth;
+      var trailing = (7 - (cells % 7)) % 7;
+      for (pad = 0; pad < trailing; pad += 1) {
+        var endPad = document.createElement('span');
+        endPad.className = 'date-day-pad';
+        endPad.setAttribute('aria-hidden', 'true');
+        grid.appendChild(endPad);
+      }
+    }
+
+    function focusRovingDay() {
+      var dayBtn = grid.querySelector('.date-day[tabindex="0"]:not([disabled])');
+      if (dayBtn) dayBtn.focus({ preventScroll: true });
+    }
+
+    function focusDayWithFallback() {
+      focusRovingDay();
+      if (!popup.contains(document.activeElement)) {
+        window.setTimeout(function () {
+          if (isOpen && !popup.contains(document.activeElement)) focusRovingDay();
+        }, 40);
+      }
+    }
+
+    function positionPopup() {
+      if (!isOpen || !anchorTrigger) return;
+      var rect = anchorTrigger.getBoundingClientRect();
+      var gutter = 8;
+      var width = Math.min(Math.max(rect.width, 340), window.innerWidth - gutter * 2);
+      popup.style.width = width + 'px';
+      var popupHeight = popup.offsetHeight;
+      var spaceBelow = window.innerHeight - rect.bottom - gutter;
+      var spaceAbove = rect.top - gutter;
+      var openUp = spaceBelow < popupHeight + 8 && spaceAbove > spaceBelow;
+      var top = openUp ? rect.top - popupHeight - 8 : rect.bottom + 8;
+      top = Math.max(gutter, Math.min(top, window.innerHeight - popupHeight - gutter));
+      var left = Math.max(gutter, Math.min(rect.left, window.innerWidth - width - gutter));
+      popup.style.left = Math.round(left) + 'px';
+      popup.style.top = Math.round(top) + 'px';
+      popup.setAttribute('data-placement', openUp ? 'top' : 'bottom');
+    }
+
+    function schedulePosition(event) {
+      if (!isOpen) return;
+      if (event && event.type === 'scroll' && popup.contains(event.target)) return;
+      if (repositionFrame) cancelAnimationFrame(repositionFrame);
+      repositionFrame = requestAnimationFrame(function () {
+        repositionFrame = 0;
+        if (!anchorTrigger) return;
+        var rect = anchorTrigger.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) {
+          closePopup(null);
+          return;
+        }
+        positionPopup();
+      });
+    }
+
+    function openPopup(which) {
+      if (hideTimer) {
+        clearTimeout(hideTimer);
+        hideTimer = 0;
+      }
+      var trigger = which === 'out' ? checkoutTrigger : checkinTrigger;
+      mode = which;
+      anchorTrigger = trigger;
+      activeTrigger = trigger;
+      focusIso = '';
+      previewIso = '';
+      var targetView = defaultViewForMode();
+      viewYear = targetView.getFullYear();
+      viewMonth = targetView.getMonth();
+      isOpen = true;
+      refreshTriggers();
+      syncActiveTrigger();
+      renderCalendar();
+      closePackagePicker(document.getElementById('package'));
+      closePackagePicker(document.getElementById('avail-package'));
+      popup.classList.add('is-open');
+      popup.setAttribute('aria-hidden', 'false');
+      positionPopup();
+      focusDayWithFallback();
+      document.addEventListener('pointerdown', onDocumentPointerDown, true);
+      window.addEventListener('resize', schedulePosition);
+      window.addEventListener('scroll', schedulePosition, true);
+    }
+
+    function closePopup(focusEl) {
+      if (!isOpen) return;
+      isOpen = false;
+      focusIso = '';
+      previewIso = '';
+      popup.classList.remove('is-open', 'is-previewing');
+      popup.setAttribute('aria-hidden', 'true');
+      syncActiveTrigger();
+      document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+      window.removeEventListener('resize', schedulePosition);
+      window.removeEventListener('scroll', schedulePosition, true);
+      if (repositionFrame) {
+        cancelAnimationFrame(repositionFrame);
+        repositionFrame = 0;
+      }
+      if (focusEl && focusEl.focus) focusEl.focus({ preventScroll: true });
+      hideTimer = window.setTimeout(function () {
+        hideTimer = 0;
+        if (!isOpen) {
+          popup.style.left = '';
+          popup.style.top = '';
+        }
+      }, prefersReducedMotion ? 0 : 300);
+    }
+
+    function onDocumentPointerDown(event) {
+      if (popup.contains(event.target)) return;
+      if (checkinPicker.contains(event.target) || checkoutPicker.contains(event.target)) return;
+      closePopup(null);
+    }
+
+    function selectDay(iso) {
+      if (!isSelectable(iso)) return;
+      if (mode === 'in') {
+        internalChange = true;
+        checkinInput.value = iso;
+        checkinInput.dispatchEvent(new Event('change', { bubbles: true }));
+        internalChange = false;
+        mode = 'out';
+        activeTrigger = checkoutTrigger;
+        syncActiveTrigger();
+        focusIso = '';
+        var startDate = parseDate(checkinInput.value) || parseDate(iso);
+        var outDate = parseDate(checkoutInput.value);
+        var viewDate = startDate ? addDays(startDate, 1) : outDate;
+        var minDate = parseDate(minIsoForMode()) || parseDate(todayIso);
+        if (viewDate && minDate && viewDate < minDate) viewDate = minDate;
+        if (viewDate) {
+          viewYear = viewDate.getFullYear();
+          viewMonth = viewDate.getMonth();
+        }
+        refreshTriggers();
+        renderCalendar();
+        positionPopup();
+        focusRovingDay();
+      } else {
+        internalChange = true;
+        checkoutInput.value = iso;
+        checkoutInput.dispatchEvent(new Event('change', { bubbles: true }));
+        internalChange = false;
+        refreshTriggers();
+        closePopup(checkoutTrigger);
+      }
+    }
+
+    function applyQuickStay(nights) {
+      var start = parseDate(checkinInput.value);
+      if (!start) return;
+      var endIso = toISODate(addDays(start, nights));
+      internalChange = true;
+      checkoutInput.value = endIso;
+      checkoutInput.dispatchEvent(new Event('change', { bubbles: true }));
+      internalChange = false;
+      refreshTriggers();
+      closePopup(checkoutTrigger);
+    }
+
+    function goToMonth(delta) {
+      var target = new Date(viewYear, viewMonth + delta, 1);
+      var minDate = parseDate(minIsoForMode()) || parseDate(todayIso);
+      var minMonth = minDate
+        ? new Date(minDate.getFullYear(), minDate.getMonth(), 1)
+        : new Date(todayIso);
+      if (target < minMonth) target = minMonth;
+
+      var dayNum = 1;
+      if (focusIso) {
+        var focused = parseDate(focusIso);
+        if (focused && focused.getFullYear() === viewYear && focused.getMonth() === viewMonth) {
+          dayNum = focused.getDate();
+        }
+      }
+      var daysTarget = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+      var candidate = new Date(
+        target.getFullYear(),
+        target.getMonth(),
+        Math.min(dayNum, daysTarget)
+      );
+      if (!isSelectable(toISODate(candidate))) {
+        candidate = null;
+        for (var d = 1; d <= daysTarget; d += 1) {
+          var iso = toISODate(new Date(target.getFullYear(), target.getMonth(), d));
+          if (isSelectable(iso)) {
+            candidate = new Date(target.getFullYear(), target.getMonth(), d);
+            break;
+          }
+        }
+      }
+      viewYear = target.getFullYear();
+      viewMonth = target.getMonth();
+      focusIso = candidate ? toISODate(candidate) : '';
+      renderCalendar();
+      positionPopup();
+    }
+
+    function firstSelectableInMonth(year, month) {
+      var days = new Date(year, month + 1, 0).getDate();
+      for (var d = 1; d <= days; d += 1) {
+        var iso = toISODate(new Date(year, month, d));
+        if (isSelectable(iso)) return new Date(year, month, d);
+      }
+      return null;
+    }
+
+    function lastSelectableInMonth(year, month) {
+      var days = new Date(year, month + 1, 0).getDate();
+      for (var d = days; d >= 1; d -= 1) {
+        var iso = toISODate(new Date(year, month, d));
+        if (isSelectable(iso)) return new Date(year, month, d);
+      }
+      return null;
+    }
+
+    function moveDayFocus(date) {
+      if (!date) return;
+      var iso = toISODate(date);
+      if (!isSelectable(iso)) return;
+      focusIso = iso;
+      var changedMonth = date.getFullYear() !== viewYear || date.getMonth() !== viewMonth;
+      if (changedMonth) {
+        viewYear = date.getFullYear();
+        viewMonth = date.getMonth();
+        renderCalendar();
+        positionPopup();
+      } else {
+        Array.prototype.forEach.call(grid.querySelectorAll('.date-day'), function (dayBtn) {
+          dayBtn.tabIndex = dayBtn.getAttribute('data-date') === iso ? 0 : -1;
+        });
+      }
+      var target = grid.querySelector('.date-day[data-date="' + iso + '"]');
+      if (target) target.focus({ preventScroll: true });
+    }
+
+    checkinTrigger.addEventListener('click', function () {
+      if (isOpen && activeTrigger === checkinTrigger) closePopup(checkinTrigger);
+      else openPopup('in');
+    });
+    checkoutTrigger.addEventListener('click', function () {
+      if (isOpen && activeTrigger === checkoutTrigger) closePopup(checkoutTrigger);
+      else openPopup('out');
+    });
+
+    function handleTriggerKeydown(event, which) {
+      var trigger = which === 'out' ? checkoutTrigger : checkinTrigger;
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (isOpen && activeTrigger === trigger) focusRovingDay();
+        else openPopup(which);
+      } else if (isOpen && event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closePopup(activeTrigger);
+      }
+    }
+    checkinTrigger.addEventListener('keydown', function (event) {
+      handleTriggerKeydown(event, 'in');
+    });
+    checkoutTrigger.addEventListener('keydown', function (event) {
+      handleTriggerKeydown(event, 'out');
+    });
+
+    prevBtn.addEventListener('click', function () {
+      goToMonth(-1);
+    });
+    nextBtn.addEventListener('click', function () {
+      goToMonth(1);
+    });
+    todayBtn.addEventListener('click', function () {
+      viewYear = new Date().getFullYear();
+      viewMonth = new Date().getMonth();
+      focusIso = todayIso;
+      var first = firstSelectableInMonth(viewYear, viewMonth);
+      if (!first) {
+        var minDate = parseDate(minIsoForMode()) || parseDate(todayIso);
+        if (minDate) {
+          viewYear = minDate.getFullYear();
+          viewMonth = minDate.getMonth();
+        }
+        focusIso = '';
+      }
+      renderCalendar();
+      positionPopup();
+    });
+
+    grid.addEventListener('click', function (event) {
+      var dayBtn = event.target.closest ? event.target.closest('.date-day') : null;
+      if (!dayBtn || dayBtn.disabled) return;
+      selectDay(dayBtn.getAttribute('data-date'));
+    });
+
+    grid.addEventListener('pointermove', function (event) {
+      if (mode !== 'out') return;
+      var dayBtn = event.target.closest ? event.target.closest('.date-day') : null;
+      if (!dayBtn || dayBtn.disabled || dayBtn.getAttribute('data-date') <= checkinInput.value) {
+        if (previewIso) clearPreview();
+        return;
+      }
+      var iso = dayBtn.getAttribute('data-date');
+      if (previewIso !== iso) {
+        previewIso = iso;
+        updatePreview();
+      }
+    });
+    grid.addEventListener('pointerleave', function () {
+      if (previewIso) clearPreview();
+    });
+
+    quickBtns.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        applyQuickStay(Number(chip.getAttribute('data-nights')));
+      });
+    });
+
+    popup.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        closePopup(activeTrigger);
+        return;
+      }
+      if (event.key === 'Tab') {
+        var focusables = Array.prototype.slice.call(popup.querySelectorAll('button')).filter(function (el) {
+          return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length;
+        });
+        if (!focusables.length) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+
+      var dayBtn = event.target.closest ? event.target.closest('.date-day') : null;
+      if (!dayBtn) return;
+      var currentDate = parseDate(dayBtn.getAttribute('data-date'));
+      if (!currentDate) return;
+      var nextDate = null;
+      if (event.key === 'ArrowLeft') nextDate = addDays(currentDate, -1);
+      else if (event.key === 'ArrowRight') nextDate = addDays(currentDate, 1);
+      else if (event.key === 'ArrowUp') nextDate = addDays(currentDate, -7);
+      else if (event.key === 'ArrowDown') nextDate = addDays(currentDate, 7);
+      else if (event.key === 'Home') nextDate = firstSelectableInMonth(viewYear, viewMonth);
+      else if (event.key === 'End') nextDate = lastSelectableInMonth(viewYear, viewMonth);
+      else if (event.key === 'PageUp') {
+        event.preventDefault();
+        goToMonth(-1);
+        focusRovingDay();
+        return;
+      } else if (event.key === 'PageDown') {
+        event.preventDefault();
+        goToMonth(1);
+        focusRovingDay();
+        return;
+      }
+      if (nextDate) {
+        event.preventDefault();
+        moveDayFocus(nextDate);
+      }
+    });
+
+    function onNativeChange() {
+      if (internalChange) return;
+      var focusedDay = isOpen && document.activeElement &&
+        document.activeElement.classList &&
+        document.activeElement.classList.contains('date-day');
+      refreshTriggers();
+      if (isOpen) {
+        renderCalendar();
+        positionPopup();
+        if (focusedDay) focusRovingDay();
+      }
+    }
+    checkinInput.addEventListener('change', onNativeChange);
+    checkoutInput.addEventListener('change', onNativeChange);
+
+    var form = checkinInput.closest ? checkinInput.closest('form') : null;
+    if (form) {
+      form.addEventListener('reset', function () {
+        window.setTimeout(function () {
+          refreshTriggers();
+          if (isOpen) {
+            renderCalendar();
+            positionPopup();
+          }
+        }, 0);
+      });
+    }
+
+    var controller = {
+      refresh: function () {
+        refreshTriggers();
+        if (isOpen) {
+          renderCalendar();
+          positionPopup();
+        }
+      },
+      close: function () {
+        closePopup(null);
+      },
+    };
+    checkinInput._dateRange = controller;
+    checkoutInput._dateRange = controller;
+    checkinInput._datePicker = {
+      focus: function () {
+        checkinTrigger.focus({ preventScroll: true });
+      },
+      refresh: controller.refresh,
+      close: controller.close,
+    };
+    checkoutInput._datePicker = {
+      focus: function () {
+        checkoutTrigger.focus({ preventScroll: true });
+      },
+      refresh: controller.refresh,
+      close: controller.close,
+    };
+
+    refreshTriggers();
+    return controller;
+  }
+
+  function refreshDatePicker(input) {
+    if (input && input._datePicker) input._datePicker.refresh();
+  }
+
+  function closeDatePicker(input) {
+    if (input && input._datePicker) input._datePicker.close();
+  }
+
+  function focusDateInput(input) {
+    if (!input) return;
+    if (input._datePicker) input._datePicker.focus();
+    else if (input.focus) input.focus({ preventScroll: true });
+  }
+
+  /* ------------------------------------------------------------
      Header, Hero state & Floating WhatsApp
      ------------------------------------------------------------ */
 
@@ -1549,6 +2468,8 @@
     });
   }
 
+  initDateRange(checkin, checkout);
+
   function hideError() {
     if (formError) formError.hidden = true;
   }
@@ -1558,7 +2479,7 @@
       formErrorText.textContent = message;
       formError.hidden = false;
     }
-    if (field) field.focus();
+    if (field) focusDateInput(field);
   }
 
   [nameInput, phoneInput, notesInput].forEach(function (input) {
@@ -1685,6 +2606,8 @@
           checkout.min = toISODate(addDays(today, 3));
           checkout.value = toISODate(addDays(today, 5));
         }
+        closeDatePicker(checkin);
+        refreshDatePicker(checkin);
         updateGuests(DEFAULT_MEMBERS);
         if (nameInput) nameInput.focus();
       }
@@ -1796,6 +2719,8 @@
       availHideTimer = null;
     }
     closePackagePicker(packageSelect);
+    closeDatePicker(checkin);
+    closeDatePicker(availCheckin);
     availOpener = document.activeElement;
     availDialog.hidden = false;
     document.documentElement.classList.add('has-avail');
@@ -1813,6 +2738,7 @@
   function closeAvail() {
     if (!availDialog || availDialog.hidden) return;
     closePackagePicker(availPackageSelect);
+    closeDatePicker(availCheckin);
     availDialog.classList.remove('is-open');
     document.documentElement.classList.remove('has-avail');
     availHideTimer = window.setTimeout(function () {
@@ -1907,6 +2833,8 @@
       });
     }
 
+    initDateRange(availCheckin, availCheckout);
+
     if (availFull) {
       availFull.addEventListener('click', function () {
         if (packageSelect) {
@@ -1923,7 +2851,7 @@
             behavior: availReduceMotion ? 'auto' : 'smooth',
             block: 'start',
           });
-          if (checkin) checkin.focus({ preventScroll: true });
+          if (checkin) focusDateInput(checkin);
         }, availReduceMotion ? 0 : 180);
       });
     }
