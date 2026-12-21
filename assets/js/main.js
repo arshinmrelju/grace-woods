@@ -36,6 +36,28 @@
     if (introHero && 'inert' in introHero) introHero.inert = false;
   }
 
+  /* ------------------------------------------------------------
+     Opening haptics — a light, rising triple pulse as the mist
+     parts. Fires once per visit on the first downward scroll.
+     Android and other supporting browsers only; iOS Safari has
+     no Vibration API.
+     ------------------------------------------------------------ */
+
+  var canVibrate = typeof navigator.vibrate === 'function';
+  var hapticPlayed = false;
+  var introHapticArmed = false;
+
+  function openingHaptic() {
+    if (hapticPlayed || !canVibrate) return;
+    var started = false;
+    try {
+      started = navigator.vibrate([10, 30, 16, 30, 26]);
+    } catch (e) {
+      started = false;
+    }
+    if (started) hapticPlayed = true;
+  }
+
   function isNarrowIntro() {
     return !!(window.matchMedia && window.matchMedia('(max-width: 680px)').matches);
   }
@@ -200,6 +222,7 @@
 
     if (direction > 0) {
       if (y >= distance - 1) return false;
+      openingHaptic();
       startAutoScroll(distance);
       return true;
     }
@@ -235,11 +258,18 @@
     /* Swipe up (finger rising) reads on down the page. */
     if (scrollIntent(dy < 0 ? 1 : -1)) {
       event.preventDefault();
+      introHapticArmed = true;
       introTouch = null;
     }
   }
 
   function onIntroTouchEnd() {
+    /* Some browsers only allow vibration once the finger lifts; retry here
+       if the swipe itself could not start the pulse. */
+    if (introHapticArmed) {
+      introHapticArmed = false;
+      openingHaptic();
+    }
     introTouch = null;
   }
 
@@ -267,6 +297,80 @@
     if (scrollIntent(down ? 1 : -1)) event.preventDefault();
   }
 
+  /* When the pin is not driving the opening (reduced motion, or a page
+     without it), the first ordinary downward scroll still gets the pulse. */
+  function armPlainScrollHaptic() {
+    if (!canVibrate) return;
+    var touchY = null;
+    var touchScrolled = false;
+
+    window.addEventListener(
+      'wheel',
+      function (event) {
+        if (event.ctrlKey || event.deltaY <= 0) return;
+        openingHaptic();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('keydown', function (event) {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      var target = event.target;
+      var tag = target && target.tagName ? target.tagName : '';
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        (target && target.isContentEditable)
+      ) {
+        return;
+      }
+      var key = event.key;
+      var space = key === ' ' || key === 'Spacebar';
+      var scrollsDown = key === 'ArrowDown' || key === 'PageDown' || key === 'End';
+      if (scrollsDown || (space && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY')) {
+        openingHaptic();
+      }
+    });
+
+    window.addEventListener(
+      'touchstart',
+      function (event) {
+        touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+        touchScrolled = false;
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchmove',
+      function (event) {
+        if (touchY === null || event.touches.length !== 1) return;
+        if (touchY - event.touches[0].clientY > 18) {
+          touchScrolled = true;
+          openingHaptic();
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchend',
+      function () {
+        if (touchScrolled) openingHaptic();
+        touchScrolled = false;
+        touchY = null;
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'touchcancel',
+      function () {
+        touchScrolled = false;
+        touchY = null;
+      },
+      { passive: true }
+    );
+  }
+
   if (opening && openingStage && intro) {
     if (!prefersReducedMotion && introHero && 'inert' in introHero) {
       introHero.inert = true;
@@ -287,9 +391,11 @@
       window.addEventListener('keydown', onIntroKeydown);
     }
     updateIntro();
+    if (prefersReducedMotion) armPlainScrollHaptic();
   } else {
     root.classList.remove('is-intro-active');
     markIntroDone();
+    armPlainScrollHaptic();
   }
 
   var WHATSAPP_NUMBER = '919495318491';
