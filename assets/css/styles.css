@@ -4039,6 +4039,16 @@ html.has-js.is-intro-done .hero-enter {
   min-width: 0;
 }
 
+/* Brand row: villa mark on the left, studio credit seated on the same
+   line at the right so the two lock together instead of floating loose. */
+.footer-brand-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
 .footer-tagline {
   max-width: 360px;
   margin-top: 16px;
@@ -4111,6 +4121,57 @@ html.has-js.is-intro-done .hero-enter {
   width: 13px;
   height: 13px;
   color: var(--accent-on-dark);
+}
+
+/* Studio credit — locked to the right of the footer brand row. */
+.footer-credit {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-radius: 6px;
+  color: var(--dark-ink-muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 240ms var(--ease);
+}
+
+.footer-credit-label {
+  display: block;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.footer-credit img {
+  display: block;
+  width: auto;
+  height: 20px;
+  margin-top: 1px;
+  opacity: 0.84;
+  filter: drop-shadow(0 2px 10px rgba(3, 30, 28, 0.35));
+  transition: opacity 240ms var(--ease);
+}
+
+.footer-credit:hover,
+.footer-credit:focus-visible {
+  color: var(--dark-ink);
+}
+
+.footer-credit:hover img,
+.footer-credit:focus-visible img {
+  opacity: 1;
+}
+
+.footer-credit:focus-visible {
+  outline: 2px solid var(--accent-on-dark);
+  outline-offset: 4px;
 }
 
 .footer-cols {
@@ -5301,6 +5362,21 @@ html.has-js.is-intro-done .hero-enter {
     gap: 6px;
     margin-top: 11px;
     font-size: 11px;
+  }
+
+  .footer-brand-head {
+    gap: 8px 12px;
+  }
+
+  .footer-credit {
+    gap: 7px;
+    min-height: 36px;
+    padding: 5px 0;
+    font-size: 9px;
+  }
+
+  .footer-credit img {
+    height: 18px;
   }
 
   .footer-cols {
