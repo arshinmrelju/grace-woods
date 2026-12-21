@@ -598,10 +598,13 @@ html.has-js .gallery-item.is-visible .gallery-caption {
   }
 
   /* The photograph can grow past its frame; keep captions in front. */
-  .location-frame figcaption,
-  .space-photo-caption {
+  .location-frame figcaption {
     position: relative;
     z-index: 1;
+  }
+
+  .space-photo-caption {
+    z-index: 2;
   }
 
   .villa-media img,
