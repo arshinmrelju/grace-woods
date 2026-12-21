@@ -596,20 +596,6 @@
 }
 
 /* Footer */
-.site-footer {
-  position: relative;
-  padding-top: 72px;
-  border-top: 5px solid var(--marigold);
-}
-
-.footer-col h4 {
-  color: var(--marigold);
-}
-
-.footer-bottom {
-  border-top: 1px solid var(--dark-hairline);
-}
-
 .mist-rule {
   background: var(--marigold);
 }
@@ -940,10 +926,6 @@
   .booking-subtitle {
     font-size: 24px;
   }
-
-  .site-footer {
-    padding-top: 56px;
-  }
 }
 
 /* Short phones: keep the photograph and the first facts in one view. */
@@ -1208,13 +1190,9 @@ main > section[id] {
   display: none;
 }
 
-/* The bar needs a little room at the end of the page. The teal footer
-   supplies it, so the page does not end in a pale strip. */
+/* The teal footer keeps its own bottom padding (styles.css) so the page
+   never ends in a pale strip behind the floating app tab bar. */
 @media (max-width: 680px) {
-  .site-footer {
-    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  }
-
   .site-header {
     box-shadow: 0 0 0 rgba(6, 58, 54, 0);
     transition:
