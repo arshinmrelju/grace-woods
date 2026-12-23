@@ -61,7 +61,8 @@ No payment is collected online. To connect a real backend later, replace the
 The site is hosted on **Firebase Hosting**:
 
 - Project: `gracewoodsvillaplpy`
-- Live URL: <https://gracewoodsvillaplpy.web.app>
+- Live URL: <https://gracewoodsvilla.in/>
+- Old Firebase URL: <https://gracewoodsvillaplpy.web.app> (canonical tags point to the custom domain)
 
 ```bash
 npm run deploy
@@ -73,3 +74,21 @@ deployed site, not on `localhost`.
 
 It is still a fully static site, so `index.html` and `assets/` can also be
 uploaded to any other static host.
+
+## Google Search Console
+
+The production domain is **https://gracewoodsvilla.in/**. Canonical tags,
+Open Graph tags, JSON-LD, `robots.txt` and `sitemap.xml` all reference this
+domain.
+
+1. In [Google Search Console](https://search.google.com/search-console), add a
+   **Domain** property for `gracewoodsvilla.in` and verify it with the DNS TXT
+   record at your domain registrar.
+2. Alternatively, add a **URL prefix** property for
+   `https://gracewoodsvilla.in/` and use the HTML tag method — paste the
+   `google-site-verification` meta tag into the commented placeholder in
+   `index.html`'s `<head>`, then run `npm run deploy`.
+3. Submit `https://gracewoodsvilla.in/sitemap.xml` under **Sitemaps**.
+4. Use **URL Inspection → Request indexing** for the homepage after deploying.
+5. If the old `gracewoodsvillaplpy.web.app` property is still in Search Console,
+   use **Settings → Change of address** to move it to the new domain.

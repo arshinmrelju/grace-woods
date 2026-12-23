@@ -5827,7 +5827,8 @@ html.has-js.is-intro-done .hero-enter {
     translate: 0 3px;
   }
 
-  html.has-js .reveal {
+  html.has-js .reveal,
+  html.has-js .hero-enter {
     opacity: 1;
     transform: none;
   }
