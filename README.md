@@ -23,6 +23,8 @@ assets/css/theme.css    teal + marigold theme layer
 assets/js/main.js       navigation, spaces, lightbox, booking form
 assets/js/firebase.js   Firebase app boot + Analytics (production only)
 assets/img/logo.png     brand logo
+favicon.ico             multi-size browser favicon
+site.webmanifest        app icon manifest
 robots.txt              crawler rules + sitemap reference
 sitemap.xml             XML sitemap for search engines
 server.js               zero-dependency static server
